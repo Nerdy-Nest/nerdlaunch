@@ -19,3 +19,15 @@ csharp_using_directive_placement = outside_namespace
 dotnet_sort_system_directives_first = true
 csharp_style_var_for_built_in_types = true
 csharp_style_var_when_type_is_apparent = true
+
+# Win32 interop shared by the agent and the settings app. The declarations are
+# public on purpose and keep their Win32 names (underscores, Ex/W suffixes) so
+# they can be looked up in the Windows docs.
+[src/NerdLaunch.Windows/Interop/*.cs]
+dotnet_diagnostic.CA1401.severity = none
+dotnet_diagnostic.CA1707.severity = none
+dotnet_diagnostic.CA1711.severity = none
+
+# Test names read as Method_Condition.
+[tests/**.cs]
+dotnet_diagnostic.CA1707.severity = none
