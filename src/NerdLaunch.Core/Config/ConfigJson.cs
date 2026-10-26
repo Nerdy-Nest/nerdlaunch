@@ -1,5 +1,6 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using NerdLaunch.Core.Status;
 
 namespace NerdLaunch.Core.Config;
 
@@ -11,16 +12,19 @@ namespace NerdLaunch.Core.Config;
 public static class ConfigJson
 {
     public static string Serialize(AppConfig config) =>
-        JsonSerializer.Serialize(config, ConfigJsonContext.Default.AppConfig);
+        JsonSerializer.Serialize(config, NerdLaunchJsonContext.Default.AppConfig);
 
     /// <summary>
     /// Throws <see cref="JsonException"/> if the text isn't a valid config.
     /// </summary>
     public static AppConfig Deserialize(string json) =>
-        JsonSerializer.Deserialize(json, ConfigJsonContext.Default.AppConfig)
+        JsonSerializer.Deserialize(json, NerdLaunchJsonContext.Default.AppConfig)
         ?? throw new JsonException("The file is empty (null).");
 }
 
+/// <summary>
+/// Source-generated serializers for the app's two files, config.json and status.json.
+/// </summary>
 [JsonSourceGenerationOptions(
     WriteIndented = true,
     PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase,
@@ -28,4 +32,5 @@ public static class ConfigJson
     ReadCommentHandling = JsonCommentHandling.Skip,
     AllowTrailingCommas = true)]
 [JsonSerializable(typeof(AppConfig))]
-internal sealed partial class ConfigJsonContext : JsonSerializerContext;
+[JsonSerializable(typeof(AgentStatus))]
+internal sealed partial class NerdLaunchJsonContext : JsonSerializerContext;

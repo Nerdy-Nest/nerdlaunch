@@ -66,6 +66,12 @@ public sealed class KeyBinding
 
     [JsonRequired]
     public LaunchAction Action { get; set; } = new();
+
+    /// <summary>
+    /// <see cref="Name"/>, or the target's own name when no name was given.
+    /// </summary>
+    [JsonIgnore]
+    public string DisplayName => string.IsNullOrWhiteSpace(Name) ? Action.TargetName : Name.Trim();
 }
 
 /// <summary>
@@ -103,6 +109,38 @@ public sealed class LaunchAction
     /// <summary>Command only.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
     public bool HideWindow { get; set; }
+
+    /// <summary>
+    /// A short name for the target: the file or folder name without its
+    /// extension, a website's host, or a Store app's name. Works with both
+    /// Windows and macOS paths.
+    /// </summary>
+    [JsonIgnore]
+    public string TargetName
+    {
+        get
+        {
+            var target = Target.Trim();
+            if (Type == ActionType.Url && Uri.TryCreate(target, UriKind.Absolute, out var uri) && uri.Host.Length > 0)
+            {
+                return uri.Host.StartsWith("www.", StringComparison.OrdinalIgnoreCase) ? uri.Host[4..] : uri.Host;
+            }
+
+            const string StoreAppPrefix = @"shell:AppsFolder\";
+            if (target.StartsWith(StoreAppPrefix, StringComparison.OrdinalIgnoreCase))
+            {
+                // "Microsoft.WindowsCalculator_8wekyb3d8bbwe!App" -> "WindowsCalculator"
+                var id = target[StoreAppPrefix.Length..];
+                var family = id.Split('!')[0].Split('_')[0];
+                return family[(family.LastIndexOf('.') + 1)..];
+            }
+
+            var trimmed = target.TrimEnd('\\', '/');
+            var name = trimmed[(trimmed.LastIndexOfAny(['\\', '/']) + 1)..];
+            var dot = name.LastIndexOf('.');
+            return dot > 0 ? name[..dot] : name.Length > 0 ? name : target;
+        }
+    }
 }
 
 [JsonConverter(typeof(JsonStringEnumConverter<ActionType>))]

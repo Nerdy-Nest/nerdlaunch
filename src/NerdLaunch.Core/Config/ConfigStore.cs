@@ -1,27 +1,34 @@
 using System.Globalization;
 using System.Text;
 using System.Text.Json;
+using System.Text.Json.Serialization;
 
 namespace NerdLaunch.Core.Config;
 
+[JsonConverter(typeof(JsonStringEnumConverter<ConfigLoadStatus>))]
 public enum ConfigLoadStatus
 {
     /// <summary>The file was read. It may still have <see cref="ConfigLoadResult.Problems"/>.</summary>
+    [JsonStringEnumMemberName("loaded")]
     Loaded,
 
     /// <summary>There is no file yet, so the defaults are used.</summary>
+    [JsonStringEnumMemberName("notFound")]
     NotFound,
 
     /// <summary>
     /// The file wasn't valid JSON for this schema. It was renamed to
     /// <see cref="ConfigLoadResult.InvalidFileMovedTo"/> and the defaults are used.
     /// </summary>
+    [JsonStringEnumMemberName("invalid")]
     Invalid,
 
     /// <summary>The file was written by a newer version of the app. Read-only.</summary>
+    [JsonStringEnumMemberName("newerVersion")]
     NewerVersion,
 
     /// <summary>The file exists but couldn't be opened, for example because it is locked. Read-only.</summary>
+    [JsonStringEnumMemberName("unreadable")]
     Unreadable,
 }
 
