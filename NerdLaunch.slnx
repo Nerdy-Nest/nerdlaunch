@@ -1,0 +1,15 @@
+<Solution>
+  <Configurations>
+    <Platform Name="x64" />
+    <Platform Name="ARM64" />
+  </Configurations>
+  <Folder Name="/src/">
+    <Project Path="src/NerdLaunch.Agent/NerdLaunch.Agent.csproj" />
+    <Project Path="src/NerdLaunch.Core/NerdLaunch.Core.csproj" />
+    <Project Path="src/NerdLaunch.Settings/NerdLaunch.Settings.csproj" />
+    <Project Path="src/NerdLaunch.Windows/NerdLaunch.Windows.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/NerdLaunch.Core.Tests/NerdLaunch.Core.Tests.csproj" />
+  </Folder>
+</Solution>
