@@ -14,8 +14,6 @@ public static class Program
 {
     private const string InstanceKey = "main";
 
-    private static App? s_app;
-
     [STAThread]
     private static int Main()
     {
@@ -38,13 +36,13 @@ public static class Program
             return 0;
         }
 
-        mainInstance.Activated += (_, _) => s_app?.BringToFront();
+        mainInstance.Activated += (_, _) => App.BringToFront();
 
-        Application.Start(_ =>
+        Application.Start(callback =>
         {
             SynchronizationContext.SetSynchronizationContext(
                 new DispatcherQueueSynchronizationContext(DispatcherQueue.GetForCurrentThread()));
-            s_app = new App();
+            _ = new App();
         });
 
         return 0;

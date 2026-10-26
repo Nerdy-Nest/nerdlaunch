@@ -7,6 +7,57 @@
       <ResourceDictionary.MergedDictionaries>
         <XamlControlsResources xmlns="using:Microsoft.UI.Xaml.Controls" />
       </ResourceDictionary.MergedDictionaries>
+
+      <!-- A shortcut drawn as key caps, like Windows' own shortcut hints: [Ctrl] [Alt] [F13] -->
+      <DataTemplate x:Key="KeyCapTemplate">
+        <Border
+            MinWidth="28"
+            Padding="8,2"
+            CornerRadius="{StaticResource ControlCornerRadius}"
+            BorderThickness="1"
+            BorderBrush="{ThemeResource ControlStrokeColorDefaultBrush}"
+            Background="{ThemeResource ControlFillColorDefaultBrush}">
+          <TextBlock
+              HorizontalAlignment="Center"
+              Text="{Binding}"
+              Style="{StaticResource CaptionTextBlockStyle}" />
+        </Border>
+      </DataTemplate>
+
+      <ItemsPanelTemplate x:Key="KeyCapsPanel">
+        <StackPanel Orientation="Horizontal" Spacing="4" />
+      </ItemsPanelTemplate>
+
+      <!-- A Windows Settings-style card: title and description on the left, one control on the right. -->
+      <Style x:Key="CardStyle" TargetType="Border">
+        <Setter Property="MinHeight" Value="68" />
+        <Setter Property="Padding" Value="16,12" />
+        <Setter Property="CornerRadius" Value="{StaticResource ControlCornerRadius}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="BorderBrush" Value="{ThemeResource CardStrokeColorDefaultBrush}" />
+        <Setter Property="Background" Value="{ThemeResource CardBackgroundFillColorDefaultBrush}" />
+      </Style>
+
+      <Style x:Key="CardDescriptionStyle" TargetType="TextBlock" BasedOn="{StaticResource CaptionTextBlockStyle}">
+        <Setter Property="Foreground" Value="{ThemeResource TextFillColorSecondaryBrush}" />
+        <Setter Property="TextWrapping" Value="Wrap" />
+      </Style>
+
+      <Style x:Key="SectionHeaderStyle" TargetType="TextBlock" BasedOn="{StaticResource BodyStrongTextBlockStyle}">
+        <Setter Property="Margin" Value="0,24,0,8" />
+      </Style>
+
+      <!-- The Keys list: each item is a card. -->
+      <Style x:Key="KeyCardItemStyle" TargetType="ListViewItem" BasedOn="{StaticResource DefaultListViewItemStyle}">
+        <Setter Property="Margin" Value="0,0,0,4" />
+        <Setter Property="Padding" Value="16,12" />
+        <Setter Property="MinHeight" Value="68" />
+        <Setter Property="CornerRadius" Value="{StaticResource ControlCornerRadius}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="BorderBrush" Value="{ThemeResource CardStrokeColorDefaultBrush}" />
+        <Setter Property="Background" Value="{ThemeResource CardBackgroundFillColorDefaultBrush}" />
+        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+      </Style>
     </ResourceDictionary>
   </Application.Resources>
 </Application>
