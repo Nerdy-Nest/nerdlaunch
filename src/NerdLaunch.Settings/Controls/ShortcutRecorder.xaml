@@ -1,0 +1,42 @@
+<UserControl
+    x:Class="NerdLaunch.Settings.Controls.ShortcutRecorder"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    IsTabStop="True"
+    UseSystemFocusVisuals="True"
+    GotFocus="OnGotFocus"
+    LostFocus="OnLostFocus"
+    PreviewKeyDown="OnPreviewKeyDown"
+    PointerPressed="OnPointerPressed">
+
+  <Border
+      x:Name="Box"
+      MinHeight="44"
+      Padding="12,6"
+      CornerRadius="{StaticResource ControlCornerRadius}"
+      BorderThickness="1"
+      BorderBrush="{ThemeResource ControlStrokeColorDefaultBrush}"
+      Background="{ThemeResource ControlFillColorDefaultBrush}">
+    <Grid>
+      <TextBlock
+          x:Name="PromptText"
+          VerticalAlignment="Center"
+          Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+          TextWrapping="Wrap" />
+      <ItemsControl
+          x:Name="Caps"
+          VerticalAlignment="Center"
+          IsTabStop="False"
+          AutomationProperties.AccessibilityView="Raw"
+          ItemTemplate="{StaticResource KeyCapTemplate}"
+          ItemsPanel="{StaticResource KeyCapsPanel}" />
+      <!-- Announces each recorded shortcut to screen readers. Transparent rather
+           than collapsed, because collapsed elements aren't read. -->
+      <TextBlock
+          x:Name="Announcement"
+          Opacity="0"
+          IsHitTestVisible="False"
+          AutomationProperties.LiveSetting="Polite" />
+    </Grid>
+  </Border>
+</UserControl>

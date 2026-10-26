@@ -1,0 +1,186 @@
+<ContentDialog
+    x:Class="NerdLaunch.Settings.Dialogs.KeyEditorDialog"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:controls="using:NerdLaunch.Settings.Controls"
+    xmlns:vm="using:NerdLaunch.Settings.ViewModels"
+    Title="{x:Bind ViewModel.Title}"
+    DefaultButton="Primary"
+    IsPrimaryButtonEnabled="{x:Bind ViewModel.CanSave, Mode=OneWay}"
+    Closing="OnClosing">
+
+  <ContentDialog.Resources>
+    <x:Double x:Key="ContentDialogMaxWidth">640</x:Double>
+  </ContentDialog.Resources>
+
+  <StackPanel MinWidth="440" Spacing="20">
+
+    <!-- 1. Shortcut -->
+    <StackPanel Spacing="8">
+      <TextBlock x:Uid="Editor_ShortcutHeader" Style="{StaticResource BodyStrongTextBlockStyle}" />
+      <Grid ColumnSpacing="8">
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="*" />
+          <ColumnDefinition Width="Auto" />
+        </Grid.ColumnDefinitions>
+        <controls:ShortcutRecorder
+            x:Name="Recorder"
+            x:Uid="Editor_Recorder"
+            Shortcut="{x:Bind ViewModel.Shortcut, Mode=TwoWay}" />
+        <Button
+            x:Uid="Editor_ClearShortcut"
+            Grid.Column="1"
+            VerticalAlignment="Stretch"
+            IsEnabled="{x:Bind ViewModel.HasShortcut, Mode=OneWay}"
+            Click="OnClearShortcutClick">
+          <FontIcon FontSize="14" Glyph="&#xE711;" />
+        </Button>
+      </Grid>
+      <StackPanel Visibility="{x:Bind ViewModel.ShowSuggestion, Mode=OneWay}">
+        <TextBlock x:Uid="Editor_SuggestionHint" Style="{StaticResource CardDescriptionStyle}" />
+        <HyperlinkButton
+            Padding="0,4"
+            Content="{x:Bind ViewModel.SuggestionText}"
+            Click="OnUseSuggestionClick" />
+      </StackPanel>
+      <ItemsControl IsTabStop="False" ItemsSource="{x:Bind ViewModel.ShortcutWarnings, Mode=OneWay}">
+        <ItemsControl.ItemTemplate>
+          <DataTemplate x:DataType="x:String">
+            <InfoBar
+                Margin="0,4,0,0"
+                IsOpen="True"
+                IsClosable="False"
+                Severity="Warning"
+                Message="{x:Bind}" />
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+    </StackPanel>
+
+    <!-- 2. Action -->
+    <StackPanel Spacing="12">
+      <RadioButtons
+          x:Uid="Editor_ActionType"
+          MaxColumns="4"
+          SelectedIndex="{x:Bind ViewModel.TypeIndex, Mode=TwoWay}">
+        <RadioButton x:Uid="Editor_TypeApp" />
+        <RadioButton x:Uid="Editor_TypeFile" />
+        <RadioButton x:Uid="Editor_TypeUrl" />
+        <RadioButton x:Uid="Editor_TypeCommand" />
+      </RadioButtons>
+
+      <StackPanel Spacing="8">
+        <TextBox
+            Header="{x:Bind ViewModel.TargetHeader, Mode=OneWay}"
+            PlaceholderText="{x:Bind ViewModel.TargetPlaceholder, Mode=OneWay}"
+            Text="{x:Bind ViewModel.Target, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+        <TextBlock
+            Text="{x:Bind ViewModel.TargetError, Mode=OneWay}"
+            Visibility="{x:Bind ViewModel.HasTargetError, Mode=OneWay}"
+            Foreground="{ThemeResource SystemFillColorCriticalBrush}"
+            Style="{StaticResource CaptionTextBlockStyle}"
+            TextWrapping="Wrap"
+            AutomationProperties.LiveSetting="Polite" />
+
+        <StackPanel Orientation="Horizontal" Spacing="8" Visibility="{x:Bind ViewModel.IsApp, Mode=OneWay}">
+          <Button x:Uid="Editor_BrowseApp" Click="OnBrowseAppClick" />
+          <Button x:Uid="Editor_InstalledApps">
+            <Button.Flyout>
+              <Flyout x:Name="AppsFlyout" Placement="Bottom" Opening="OnInstalledAppsOpening">
+                <Grid Width="320" Height="380" RowSpacing="8">
+                  <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                  </Grid.RowDefinitions>
+                  <TextBox
+                      x:Uid="Editor_InstalledAppsSearch"
+                      Text="{x:Bind ViewModel.AppSearch, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                  <TextBlock
+                      x:Uid="Editor_InstalledAppsLoading"
+                      Grid.Row="1"
+                      Visibility="{x:Bind ViewModel.IsLoadingApps, Mode=OneWay}"
+                      Style="{StaticResource CardDescriptionStyle}" />
+                  <ListView
+                      x:Name="AppsList"
+                      Grid.Row="1"
+                      SelectionMode="None"
+                      IsItemClickEnabled="True"
+                      ItemClick="OnInstalledAppClick"
+                      ItemsSource="{x:Bind ViewModel.Apps}">
+                    <ListView.ItemTemplate>
+                      <DataTemplate x:DataType="vm:InstalledAppItem">
+                        <StackPanel Orientation="Horizontal" Spacing="12" AutomationProperties.Name="{x:Bind Name}">
+                          <Image Width="24" Height="24" Source="{x:Bind Icon, Mode=OneWay}" />
+                          <TextBlock VerticalAlignment="Center" Text="{x:Bind Name}" TextTrimming="CharacterEllipsis" />
+                        </StackPanel>
+                      </DataTemplate>
+                    </ListView.ItemTemplate>
+                  </ListView>
+                </Grid>
+              </Flyout>
+            </Button.Flyout>
+          </Button>
+        </StackPanel>
+
+        <StackPanel Orientation="Horizontal" Spacing="8" Visibility="{x:Bind ViewModel.IsFile, Mode=OneWay}">
+          <Button x:Uid="Editor_ChooseFile" Click="OnChooseFileClick" />
+          <Button x:Uid="Editor_ChooseFolder" Click="OnChooseFolderClick" />
+        </StackPanel>
+
+        <Button
+            x:Uid="Editor_BrowseProgram"
+            Visibility="{x:Bind ViewModel.IsCommand, Mode=OneWay}"
+            Click="OnBrowseProgramClick" />
+      </StackPanel>
+
+      <TextBox
+          x:Uid="Editor_Arguments"
+          Visibility="{x:Bind ViewModel.ShowArguments, Mode=OneWay}"
+          Text="{x:Bind ViewModel.Arguments, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+    </StackPanel>
+
+    <!-- 3. Name -->
+    <TextBox
+        x:Uid="Editor_Name"
+        PlaceholderText="{x:Bind ViewModel.NamePlaceholder, Mode=OneWay}"
+        Text="{x:Bind ViewModel.Name, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+
+    <!-- 4. More options -->
+    <Expander
+        x:Uid="Editor_MoreOptions"
+        HorizontalAlignment="Stretch"
+        HorizontalContentAlignment="Stretch"
+        Visibility="{x:Bind ViewModel.ShowMoreOptions, Mode=OneWay}">
+      <StackPanel Spacing="12">
+        <TextBox
+            x:Uid="Editor_WorkingDirectory"
+            Text="{x:Bind ViewModel.WorkingDirectory, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+        <StackPanel>
+          <CheckBox x:Uid="Editor_RunAsAdmin" IsChecked="{x:Bind ViewModel.RunAsAdmin, Mode=TwoWay}" />
+          <TextBlock x:Uid="Editor_RunAsAdminHint" Margin="28,0,0,0" Style="{StaticResource CardDescriptionStyle}" />
+        </StackPanel>
+        <CheckBox
+            x:Uid="Editor_HideWindow"
+            Visibility="{x:Bind ViewModel.IsCommand, Mode=OneWay}"
+            IsChecked="{x:Bind ViewModel.HideWindow, Mode=TwoWay}" />
+        <RadioButtons
+            x:Uid="Editor_IfRunning"
+            Visibility="{x:Bind ViewModel.IsApp, Mode=OneWay}"
+            SelectedIndex="{x:Bind ViewModel.IfRunningIndex, Mode=TwoWay}">
+          <RadioButton x:Uid="Editor_IfRunningSwitch" />
+          <RadioButton x:Uid="Editor_IfRunningNew" />
+        </RadioButtons>
+      </StackPanel>
+    </Expander>
+
+    <!-- 5. Test -->
+    <StackPanel Orientation="Horizontal" Spacing="12">
+      <Button x:Uid="Editor_Test" IsEnabled="{x:Bind ViewModel.CanTest, Mode=OneWay}" Click="OnTestClick" />
+      <TextBlock
+          VerticalAlignment="Center"
+          Text="{x:Bind ViewModel.TestResult, Mode=OneWay}"
+          TextWrapping="Wrap"
+          AutomationProperties.LiveSetting="Polite" />
+    </StackPanel>
+  </StackPanel>
+</ContentDialog>
