@@ -32,6 +32,15 @@ internal sealed partial class KeyEditorDialog : ContentDialog
 
     private void OnUseSuggestionClick(object sender, RoutedEventArgs e) => ViewModel.UseSuggestion();
 
+    // When More options opens and grows, scroll so its options can be seen.
+    private void OnMoreOptionsSizeChanged(object sender, SizeChangedEventArgs e)
+    {
+        if (MoreOptions.IsExpanded && e.NewSize.Height > e.PreviousSize.Height)
+        {
+            MoreOptions.StartBringIntoView();
+        }
+    }
+
     private void OnTestClick(object sender, RoutedEventArgs e) => ViewModel.Test();
 
     private async void OnBrowseAppClick(object sender, RoutedEventArgs e)

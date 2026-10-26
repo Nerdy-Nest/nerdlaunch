@@ -13,7 +13,10 @@
     <x:Double x:Key="ContentDialogMaxWidth">640</x:Double>
   </ContentDialog.Resources>
 
-  <StackPanel MinWidth="440" Spacing="20">
+  <!-- ContentDialog's own template doesn't scroll vertically, so the content
+       scrolls here. The right margin keeps fields clear of the scroll bar. -->
+  <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+  <StackPanel MinWidth="440" Margin="0,0,16,0" Spacing="20">
 
     <!-- 1. Shortcut -->
     <StackPanel Spacing="8">
@@ -147,10 +150,12 @@
 
     <!-- 4. More options -->
     <Expander
+        x:Name="MoreOptions"
         x:Uid="Editor_MoreOptions"
         HorizontalAlignment="Stretch"
         HorizontalContentAlignment="Stretch"
-        Visibility="{x:Bind ViewModel.ShowMoreOptions, Mode=OneWay}">
+        Visibility="{x:Bind ViewModel.ShowMoreOptions, Mode=OneWay}"
+        SizeChanged="OnMoreOptionsSizeChanged">
       <StackPanel Spacing="12">
         <TextBox
             x:Uid="Editor_WorkingDirectory"
@@ -183,4 +188,5 @@
           AutomationProperties.LiveSetting="Polite" />
     </StackPanel>
   </StackPanel>
+  </ScrollViewer>
 </ContentDialog>

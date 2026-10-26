@@ -9,7 +9,10 @@
     <x:Double x:Key="ContentDialogMaxWidth">720</x:Double>
   </ContentDialog.Resources>
 
-  <StackPanel MinWidth="480" Spacing="12">
+  <!-- ContentDialog's own template doesn't scroll vertically, so a long list
+       of keys scrolls here. The right margin keeps cards clear of the scroll bar. -->
+  <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+  <StackPanel MinWidth="480" Margin="0,0,16,0" Spacing="12">
     <TextBlock x:Uid="ImportReview_Intro" TextWrapping="Wrap" />
     <Button x:Uid="ImportReview_TurnAllOn" Click="OnTurnAllOnClick" />
 
@@ -70,4 +73,5 @@
       </ItemsControl.ItemTemplate>
     </ItemsControl>
   </StackPanel>
+  </ScrollViewer>
 </ContentDialog>
