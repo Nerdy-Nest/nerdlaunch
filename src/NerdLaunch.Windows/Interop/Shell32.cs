@@ -12,16 +12,24 @@ public static unsafe partial class Shell32
     public const uint NIF_MESSAGE = 0x01;
     public const uint NIF_ICON = 0x02;
     public const uint NIF_TIP = 0x04;
+    public const uint NIF_INFO = 0x10;
     public const uint NIF_SHOWTIP = 0x80;
+
+    public const uint NIIF_WARNING = 0x02;
+    public const uint NIIF_NOSOUND = 0x10;
+    public const uint NIIF_RESPECT_QUIET_TIME = 0x80;
 
     public const uint NOTIFYICON_VERSION_4 = 4;
 
     // Tray callback events with NOTIFYICON_VERSION_4 (low word of lParam).
     public const uint NIN_SELECT = 0x0400;
     public const uint NIN_KEYSELECT = 0x0401;
+    public const uint NIN_BALLOONUSERCLICK = 0x0405;
 
     public const uint SEE_MASK_NOASYNC = 0x0100;
+    public const uint SEE_MASK_FLAG_NO_UI = 0x0400;
 
+    public const int SW_HIDE = 0;
     public const int SW_SHOWNORMAL = 1;
 
     [StructLayout(LayoutKind.Sequential)]
@@ -71,4 +79,7 @@ public static unsafe partial class Shell32
     [LibraryImport("shell32.dll", SetLastError = true)]
     [return: MarshalAs(UnmanagedType.Bool)]
     public static partial bool ShellExecuteExW(SHELLEXECUTEINFOW* pExecInfo);
+
+    [LibraryImport("shell32.dll")]
+    public static partial int SHGetKnownFolderPath(Guid* rfid, uint dwFlags, nint hToken, char** ppszPath);
 }
