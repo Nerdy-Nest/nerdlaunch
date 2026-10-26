@@ -11,7 +11,7 @@ NerdLaunch never connects to the internet. Your keys and settings stay on this P
 | Package | Used by | Why |
 | --- | --- | --- |
 | Microsoft.WindowsAppSDK.WinUI | Settings app | WinUI 3: Fluent controls, Mica and theme support. Only the WinUI component is referenced, not the full Windows App SDK metapackage, which also pulls in AI, ML, Search and Widgets. |
-| xunit.v3, xunit.runner.visualstudio, Microsoft.NET.Test.Sdk | Tests only | Unit tests for Core. |
+| xunit.v3 | Tests only | Unit tests for Core. Not shipped. It depends on the test platform's telemetry extension; set `TESTINGPLATFORM_TELEMETRY_OPTOUT=1` (CI does) to turn that off. |
 
 The agent (`NerdLaunch.exe`) uses no packages.
 

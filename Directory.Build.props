@@ -6,7 +6,6 @@
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
     <AnalysisLevel>latest-recommended</AnalysisLevel>
     <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
-    <Platforms>x64;ARM64</Platforms>
     <Company>Nerdy Nest</Company>
     <Product>NerdLaunch</Product>
     <Copyright>Copyright (c) 2026 Nerdy Nest</Copyright>

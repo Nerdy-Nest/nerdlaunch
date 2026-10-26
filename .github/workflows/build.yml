@@ -1,0 +1,50 @@
+name: build
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+env:
+  # The .NET CLI and the test platform both send usage data unless told not to.
+  DOTNET_CLI_TELEMETRY_OPTOUT: 1
+  TESTINGPLATFORM_TELEMETRY_OPTOUT: 1
+  DOTNET_NOLOGO: 1
+
+jobs:
+  build:
+    runs-on: windows-latest
+    strategy:
+      matrix:
+        include:
+          - platform: x64
+            rid: win-x64
+          - platform: ARM64
+            rid: win-arm64
+
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-dotnet@v5
+        with:
+          global-json-file: global.json
+
+      - name: Restore
+        run: dotnet restore NerdLaunch.slnx -p:Platform=${{ matrix.platform }}
+
+      - name: No-network check
+        shell: pwsh
+        run: ./scripts/check-no-network.ps1
+
+      - name: Build
+        run: dotnet build NerdLaunch.slnx -c Release -p:Platform=${{ matrix.platform }} --no-restore
+
+      - name: Test
+        if: matrix.platform == 'x64'
+        run: dotnet test --project tests/NerdLaunch.Core.Tests -c Release
+
+      - name: Publish (checks the agent's 5 MB budget)
+        shell: pwsh
+        run: ./scripts/publish.ps1 -Rid ${{ matrix.rid }}
