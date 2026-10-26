@@ -32,6 +32,27 @@ public sealed class AppSettings
     public AppTheme Theme { get; set; } = AppTheme.System;
 
     public bool Paused { get; set; }
+
+    /// <summary>
+    /// Where the settings window was last, so it opens there again. Specific to
+    /// one PC's screens; other platforms may ignore it.
+    /// </summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public WindowBounds? Window { get; set; }
+}
+
+/// <summary>
+/// A window's position and size in screen pixels.
+/// </summary>
+public sealed class WindowBounds
+{
+    public int X { get; set; }
+
+    public int Y { get; set; }
+
+    public int Width { get; set; }
+
+    public int Height { get; set; }
 }
 
 [JsonConverter(typeof(JsonStringEnumConverter<AppTheme>))]
@@ -72,6 +93,28 @@ public sealed class KeyBinding
     /// </summary>
     [JsonIgnore]
     public string DisplayName => string.IsNullOrWhiteSpace(Name) ? Action.TargetName : Name.Trim();
+
+    /// <summary>
+    /// A separate copy to edit. With <paramref name="newId"/> it becomes a new
+    /// binding (for Duplicate); otherwise it keeps this one's id.
+    /// </summary>
+    public KeyBinding Copy(bool newId = false) => new()
+    {
+        Id = newId ? Guid.NewGuid() : Id,
+        Name = Name,
+        Enabled = Enabled,
+        Shortcut = Shortcut,
+        Action = new LaunchAction
+        {
+            Type = Action.Type,
+            Target = Action.Target,
+            Arguments = Action.Arguments,
+            WorkingDirectory = Action.WorkingDirectory,
+            RunAsAdmin = Action.RunAsAdmin,
+            IfRunning = Action.IfRunning,
+            HideWindow = Action.HideWindow,
+        },
+    };
 }
 
 /// <summary>

@@ -23,7 +23,7 @@ public static class ConfigJson
 }
 
 /// <summary>
-/// Source-generated serializers for the app's two files, config.json and status.json.
+/// Source-generated serializers for config.json, status.json and exported bindings.
 /// </summary>
 [JsonSourceGenerationOptions(
     WriteIndented = true,
@@ -33,4 +33,5 @@ public static class ConfigJson
     AllowTrailingCommas = true)]
 [JsonSerializable(typeof(AppConfig))]
 [JsonSerializable(typeof(AgentStatus))]
+[JsonSerializable(typeof(BindingsFile))]
 internal sealed partial class NerdLaunchJsonContext : JsonSerializerContext;
