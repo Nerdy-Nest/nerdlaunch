@@ -8,16 +8,16 @@ using static NerdLaunch.Windows.Interop.User32;
 namespace NerdLaunch.Agent;
 
 /// <summary>
-/// The agent's hidden window: receives tray clicks and system notifications,
-/// and runs the message loop.
+/// The agent's hidden window: receives hotkeys, tray clicks, the settings app's
+/// messages and system notifications, and runs the message loop.
 /// </summary>
 internal sealed unsafe class TrayWindow : IDisposable
 {
-    private const string ClassName = "NerdLaunch.Agent";
     private const uint TrayCallbackMessage = WM_APP + 1;
 
     private const int OpenSettingsCommand = 1;
-    private const int QuitCommand = 2;
+    private const int PauseCommand = 2;
+    private const int QuitCommand = 3;
 
     // The window procedure must be a static method for Native AOT, so it reaches
     // the agent's one window through this field.
@@ -26,6 +26,7 @@ internal sealed unsafe class TrayWindow : IDisposable
     private readonly nint _hwnd;
     private readonly uint _taskbarCreatedMessage;
     private readonly TrayIcon _icon;
+    private readonly Agent _agent;
 
     public TrayWindow()
     {
@@ -33,7 +34,7 @@ internal sealed unsafe class TrayWindow : IDisposable
         _taskbarCreatedMessage = RegisterWindowMessageW("TaskbarCreated");
 
         var instance = GetModuleHandleW(null);
-        fixed (char* className = ClassName)
+        fixed (char* className = AgentMessages.WindowClassName)
         {
             var windowClass = new WNDCLASSEXW
             {
@@ -50,8 +51,9 @@ internal sealed unsafe class TrayWindow : IDisposable
         }
 
         // A hidden top-level window rather than a message-only one: only top-level
-        // windows receive the TaskbarCreated broadcast sent when Explorer restarts.
-        _hwnd = CreateWindowExW(WS_EX_TOOLWINDOW, ClassName, AgentStrings.AppName, 0, 0, 0, 0, 0, 0, 0, instance, 0);
+        // windows receive the TaskbarCreated broadcast sent when Explorer restarts,
+        // and the settings app finds it with FindWindow.
+        _hwnd = CreateWindowExW(WS_EX_TOOLWINDOW, AgentMessages.WindowClassName, AgentStrings.AppName, 0, 0, 0, 0, 0, 0, 0, instance, 0);
         if (_hwnd == 0)
         {
             throw new Win32Exception(Marshal.GetLastPInvokeError());
@@ -59,6 +61,9 @@ internal sealed unsafe class TrayWindow : IDisposable
 
         _icon = new TrayIcon(_hwnd, TrayCallbackMessage);
         _icon.Add();
+
+        _agent = new Agent(_hwnd, _icon);
+        _agent.Start();
     }
 
     /// <summary>
@@ -78,6 +83,7 @@ internal sealed unsafe class TrayWindow : IDisposable
 
     public void Dispose()
     {
+        _agent.Dispose();
         _icon.Dispose();
         DestroyWindow(_hwnd);
         s_current = null;
@@ -96,6 +102,25 @@ internal sealed unsafe class TrayWindow : IDisposable
 
     private bool HandleMessage(uint message, nint wParam, nint lParam)
     {
+        // The settings app's messages can only reload, suspend or resume; never run an action.
+        if (message == AgentMessages.ReloadMessage)
+        {
+            _agent.Reload();
+            return true;
+        }
+
+        if (message == AgentMessages.SuspendMessage)
+        {
+            _agent.Suspend();
+            return true;
+        }
+
+        if (message == AgentMessages.ResumeMessage)
+        {
+            _agent.Resume();
+            return true;
+        }
+
         if (message == TrayCallbackMessage)
         {
             HandleTrayEvent(trayEvent: (uint)(lParam & 0xFFFF), x: (short)(wParam & 0xFFFF), y: (short)((wParam >> 16) & 0xFFFF));
@@ -110,6 +135,12 @@ internal sealed unsafe class TrayWindow : IDisposable
 
         switch (message)
         {
+            case WM_HOTKEY:
+                _agent.OnHotkey((int)wParam);
+                return true;
+            case WM_TIMER:
+                _agent.OnTimer((nuint)wParam);
+                return true;
             case WM_SETTINGCHANGE when lParam != 0 && Marshal.PtrToStringUni(lParam) == SystemTheme.ChangedMessage:
             case WM_DPICHANGED:
             case WM_DISPLAYCHANGE:
@@ -126,6 +157,7 @@ internal sealed unsafe class TrayWindow : IDisposable
         {
             case NIN_SELECT:
             case NIN_KEYSELECT:
+            case NIN_BALLOONUSERCLICK:
                 SettingsApp.Open();
                 break;
             case WM_CONTEXTMENU:
@@ -138,6 +170,7 @@ internal sealed unsafe class TrayWindow : IDisposable
     {
         var menu = CreatePopupMenu();
         AppendMenuW(menu, MF_STRING, OpenSettingsCommand, AgentStrings.OpenSettings);
+        AppendMenuW(menu, MF_STRING, PauseCommand, _agent.IsPaused ? AgentStrings.ResumeAll : AgentStrings.PauseAll);
         AppendMenuW(menu, MF_SEPARATOR, 0, null);
         AppendMenuW(menu, MF_STRING, QuitCommand, AgentStrings.Quit);
         SetMenuDefaultItem(menu, OpenSettingsCommand, 0);
@@ -153,6 +186,9 @@ internal sealed unsafe class TrayWindow : IDisposable
         {
             case OpenSettingsCommand:
                 SettingsApp.Open();
+                break;
+            case PauseCommand:
+                _agent.TogglePause();
                 break;
             case QuitCommand:
                 PostQuitMessage(0);
