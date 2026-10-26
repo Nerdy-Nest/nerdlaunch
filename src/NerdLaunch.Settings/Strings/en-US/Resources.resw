@@ -12,7 +12,6 @@
   <resheader name="writer">
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
-
   <data name="AppName" xml:space="preserve">
     <value>NerdLaunch</value>
     <comment>Product name. Don't translate.</comment>
@@ -31,10 +30,518 @@ Start it again without "Run as administrator".</value>
     <value>Keys</value>
     <comment>Navigation item for the list of key bindings.</comment>
   </data>
-  <data name="KeysPageTitle.Text" xml:space="preserve">
+  <data name="OK" xml:space="preserve">
+    <value>OK</value>
+  </data>
+  <data name="Cancel" xml:space="preserve">
+    <value>Cancel</value>
+  </data>
+  <data name="KeysPage_Title.Text" xml:space="preserve">
     <value>Keys</value>
   </data>
-  <data name="SettingsPageTitle.Text" xml:space="preserve">
+  <data name="KeysPage_AddKey.Content" xml:space="preserve">
+    <value>Add key</value>
+  </data>
+  <data name="KeysPage_PauseAll.Content" xml:space="preserve">
+    <value>Pause all</value>
+    <comment>Toggle button that stops every hotkey.</comment>
+  </data>
+  <data name="Status_Paused" xml:space="preserve">
+    <value>Paused</value>
+  </data>
+  <data name="Status_NoKeys" xml:space="preserve">
+    <value>No keys turned on</value>
+  </data>
+  <data name="Status_OneKey" xml:space="preserve">
+    <value>1 key active</value>
+  </data>
+  <data name="Status_Keys" xml:space="preserve">
+    <value>{0} keys active</value>
+    <comment>{0} is a number above 1.</comment>
+  </data>
+  <data name="Status_NotRunning" xml:space="preserve">
+    <value>Not running</value>
+  </data>
+  <data name="KeysPage_AgentInfoBar.Title" xml:space="preserve">
+    <value>NerdLaunch isn't running</value>
+  </data>
+  <data name="KeysPage_AgentInfoBar.Message" xml:space="preserve">
+    <value>Your keys won't work until it's running in the background.</value>
+  </data>
+  <data name="KeysPage_StartAgent.Content" xml:space="preserve">
+    <value>Start NerdLaunch</value>
+  </data>
+  <data name="KeysPage_ReadOnlyInfoBar.Title" xml:space="preserve">
+    <value>Settings from a newer version</value>
+  </data>
+  <data name="KeysPage_ReadOnlyInfoBar.Message" xml:space="preserve">
+    <value>These settings were saved by a newer version of NerdLaunch. You can see your keys, but changes can't be saved until you update.</value>
+  </data>
+  <data name="KeysPage_UnreadableInfoBar.Title" xml:space="preserve">
+    <value>Couldn't open your settings</value>
+  </data>
+  <data name="KeysPage_UnreadableInfoBar.Message" xml:space="preserve">
+    <value>Another app may be using the settings file. Close this window and open it again.</value>
+  </data>
+  <data name="ConfigInvalid_Title" xml:space="preserve">
+    <value>Your settings file couldn't be read</value>
+  </data>
+  <data name="ConfigInvalid_Message" xml:space="preserve">
+    <value>It was kept as {0}, and NerdLaunch started with no keys.</value>
+    <comment>{0} is a file name.</comment>
+  </data>
+  <data name="SaveFailed_Title" xml:space="preserve">
+    <value>Couldn't save your changes</value>
+  </data>
+  <data name="SaveFailed_Message" xml:space="preserve">
+    <value>Check that the settings folder can be written to, then try again.</value>
+  </data>
+  <data name="Empty_Title.Text" xml:space="preserve">
+    <value>No keys yet</value>
+  </data>
+  <data name="Empty_Body.Text" xml:space="preserve">
+    <value>Choose a key on your macropad or keyboard, then what it opens: an app, a file or folder, a website or a command.</value>
+  </data>
+  <data name="Empty_AddKey.Content" xml:space="preserve">
+    <value>Add key</value>
+  </data>
+  <data name="Empty_CustomDriveLink.Content" xml:space="preserve">
+    <value>Set up your macropad in Custom Drive</value>
+    <comment>Custom Drive is a product name. Don't translate it.</comment>
+  </data>
+  <data name="Card_MoreOptions" xml:space="preserve">
+    <value>More options for {0}</value>
+    <comment>{0} is the key's name. Read by screen readers.</comment>
+  </data>
+  <data name="Card_EnableSwitch" xml:space="preserve">
+    <value>Turn {0} on or off</value>
+    <comment>{0} is the key's name. Read by screen readers.</comment>
+  </data>
+  <data name="Menu_Edit.Text" xml:space="preserve">
+    <value>Edit</value>
+  </data>
+  <data name="Menu_Duplicate.Text" xml:space="preserve">
+    <value>Duplicate</value>
+  </data>
+  <data name="Menu_MoveUp.Text" xml:space="preserve">
+    <value>Move up</value>
+  </data>
+  <data name="Menu_MoveDown.Text" xml:space="preserve">
+    <value>Move down</value>
+  </data>
+  <data name="Menu_Delete.Text" xml:space="preserve">
+    <value>Delete</value>
+  </data>
+  <data name="Delete_Title" xml:space="preserve">
+    <value>Delete {0}?</value>
+    <comment>{0} is the key's name.</comment>
+  </data>
+  <data name="Delete_Message" xml:space="preserve">
+    <value>The key stops working right away.</value>
+  </data>
+  <data name="Delete_Confirm" xml:space="preserve">
+    <value>Delete</value>
+  </data>
+  <data name="Summary_Opens" xml:space="preserve">
+    <value>Opens {0}</value>
+    <comment>{0} is an app, file, folder or website name.</comment>
+  </data>
+  <data name="Summary_Runs" xml:space="preserve">
+    <value>Runs {0}</value>
+    <comment>{0} is a program name.</comment>
+  </data>
+  <data name="Summary_AsAdmin" xml:space="preserve">
+    <value>{0} as administrator</value>
+    <comment>{0} is the whole summary, such as 'Runs backup'.</comment>
+  </data>
+  <data name="Speech_Ctrl" xml:space="preserve">
+    <value>Control</value>
+    <comment>Read by screen readers for the Ctrl key.</comment>
+  </data>
+  <data name="Speech_Alt" xml:space="preserve">
+    <value>Alt</value>
+  </data>
+  <data name="Speech_Shift" xml:space="preserve">
+    <value>Shift</value>
+  </data>
+  <data name="Speech_Win" xml:space="preserve">
+    <value>Windows</value>
+    <comment>Read by screen readers for the Windows logo key.</comment>
+  </data>
+  <data name="Speech_Joiner" xml:space="preserve">
+    <value> plus </value>
+    <comment>Between keys read by screen readers: 'Control plus Alt plus F13'. Keep the spaces.</comment>
+  </data>
+  <data name="Warning_InUseByOtherApp" xml:space="preserve">
+    <value>In use by another app</value>
+  </data>
+  <data name="Warning_UsedByOtherBinding" xml:space="preserve">
+    <value>Same shortcut as {0}</value>
+    <comment>{0} is another key's name.</comment>
+  </data>
+  <data name="Warning_Failed" xml:space="preserve">
+    <value>Couldn't be set up (error {0})</value>
+    <comment>{0} is a number.</comment>
+  </data>
+  <data name="Warning_TargetMissing" xml:space="preserve">
+    <value>Can't find {0}</value>
+    <comment>{0} is a file or folder name.</comment>
+  </data>
+  <data name="Warning_LastRunFailed" xml:space="preserve">
+    <value>Didn't open last time: {0}</value>
+    <comment>{0} is one of the Error_ texts.</comment>
+  </data>
+  <data name="Problem_UnsupportedKey" xml:space="preserve">
+    <value>This key isn't supported</value>
+  </data>
+  <data name="Problem_MissingTarget" xml:space="preserve">
+    <value>Choose what this key opens</value>
+  </data>
+  <data name="Problem_NotWebAddress" xml:space="preserve">
+    <value>Web addresses must start with http:// or https://</value>
+  </data>
+  <data name="Problem_TooLong" xml:space="preserve">
+    <value>Some of the text is too long</value>
+  </data>
+  <data name="Problem_UnknownActionType" xml:space="preserve">
+    <value>NerdLaunch doesn't know this kind of action</value>
+  </data>
+  <data name="Problem_Other" xml:space="preserve">
+    <value>These settings aren't valid</value>
+  </data>
+  <data name="Error_NotFound" xml:space="preserve">
+    <value>the file, folder or app couldn't be found</value>
+    <comment>Follows 'Didn't open last time:' or 'It didn't open:'.</comment>
+  </data>
+  <data name="Error_Cancelled" xml:space="preserve">
+    <value>administrator permission wasn't given</value>
+  </data>
+  <data name="Error_NoAssociation" xml:space="preserve">
+    <value>no app is set to open this kind of file</value>
+  </data>
+  <data name="Error_AccessDenied" xml:space="preserve">
+    <value>Windows didn't allow it to open</value>
+  </data>
+  <data name="Error_InvalidBinding" xml:space="preserve">
+    <value>these settings aren't valid</value>
+  </data>
+  <data name="Error_Other" xml:space="preserve">
+    <value>Windows reported error {0}</value>
+    <comment>{0} is a number.</comment>
+  </data>
+  <data name="Editor_AddTitle" xml:space="preserve">
+    <value>Add key</value>
+  </data>
+  <data name="Editor_EditTitle" xml:space="preserve">
+    <value>Edit key</value>
+  </data>
+  <data name="Editor_Save" xml:space="preserve">
+    <value>Save</value>
+  </data>
+  <data name="Editor_ShortcutHeader.Text" xml:space="preserve">
+    <value>Shortcut</value>
+  </data>
+  <data name="Editor_Recorder.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Shortcut. Press the key on your macropad.</value>
+  </data>
+  <data name="Recorder_Prompt" xml:space="preserve">
+    <value>Press the key on your macropad</value>
+  </data>
+  <data name="Recorder_Listening" xml:space="preserve">
+    <value>Listening. Press the key on your macropad</value>
+  </data>
+  <data name="Recorder_Recorded" xml:space="preserve">
+    <value>Shortcut set to {0}</value>
+    <comment>Read by screen readers. {0} is like 'Control plus Alt plus F13'.</comment>
+  </data>
+  <data name="Editor_ClearShortcut.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Clear shortcut</value>
+  </data>
+  <data name="Editor_ClearShortcut.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve">
+    <value>Clear shortcut</value>
+  </data>
+  <data name="Editor_Suggestion" xml:space="preserve">
+    <value>Use {0}</value>
+    <comment>{0} is a shortcut such as F15.</comment>
+  </data>
+  <data name="Editor_SuggestionHint.Text" xml:space="preserve">
+    <value>Haven't set up the key yet? Pick a free one and set it in Custom Drive:</value>
+  </data>
+  <data name="ShortcutWarning_UsedByOtherBinding" xml:space="preserve">
+    <value>{0} already uses this shortcut.</value>
+    <comment>{0} is another key's name.</comment>
+  </data>
+  <data name="ShortcutWarning_TakesOverCommonKey" xml:space="preserve">
+    <value>This key is used for typing or by other apps. NerdLaunch would take it over everywhere.</value>
+  </data>
+  <data name="ShortcutWarning_WindowsShortcut" xml:space="preserve">
+    <value>Windows uses this shortcut. Pick another so you don't lose it.</value>
+  </data>
+  <data name="Editor_ActionType.Header" xml:space="preserve">
+    <value>Action</value>
+  </data>
+  <data name="Editor_TypeApp.Content" xml:space="preserve">
+    <value>App</value>
+  </data>
+  <data name="Editor_TypeFile.Content" xml:space="preserve">
+    <value>File or folder</value>
+  </data>
+  <data name="Editor_TypeUrl.Content" xml:space="preserve">
+    <value>Website</value>
+  </data>
+  <data name="Editor_TypeCommand.Content" xml:space="preserve">
+    <value>Command</value>
+  </data>
+  <data name="TargetHeader_App" xml:space="preserve">
+    <value>App</value>
+  </data>
+  <data name="TargetPlaceholder_App" xml:space="preserve">
+    <value>Path to an app or shortcut</value>
+  </data>
+  <data name="TargetHeader_File" xml:space="preserve">
+    <value>File or folder</value>
+  </data>
+  <data name="TargetPlaceholder_File" xml:space="preserve">
+    <value>Path to a file or folder</value>
+  </data>
+  <data name="TargetHeader_Url" xml:space="preserve">
+    <value>Web address</value>
+  </data>
+  <data name="TargetPlaceholder_Url" xml:space="preserve">
+    <value>https://</value>
+  </data>
+  <data name="TargetHeader_Command" xml:space="preserve">
+    <value>Program</value>
+  </data>
+  <data name="TargetPlaceholder_Command" xml:space="preserve">
+    <value>For example, powershell.exe</value>
+  </data>
+  <data name="Editor_BrowseApp.Content" xml:space="preserve">
+    <value>Browse…</value>
+  </data>
+  <data name="Editor_InstalledApps.Content" xml:space="preserve">
+    <value>Installed apps</value>
+  </data>
+  <data name="Editor_InstalledAppsSearch.PlaceholderText" xml:space="preserve">
+    <value>Search apps</value>
+  </data>
+  <data name="Editor_InstalledAppsSearch.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Search installed apps</value>
+  </data>
+  <data name="Editor_InstalledAppsLoading.Text" xml:space="preserve">
+    <value>Loading apps…</value>
+  </data>
+  <data name="Editor_ChooseFile.Content" xml:space="preserve">
+    <value>Choose file…</value>
+  </data>
+  <data name="Editor_ChooseFolder.Content" xml:space="preserve">
+    <value>Choose folder…</value>
+  </data>
+  <data name="Editor_BrowseProgram.Content" xml:space="preserve">
+    <value>Browse…</value>
+  </data>
+  <data name="Editor_Arguments.Header" xml:space="preserve">
+    <value>Arguments</value>
+  </data>
+  <data name="Editor_Arguments.PlaceholderText" xml:space="preserve">
+    <value>Optional</value>
+  </data>
+  <data name="Editor_Name.Header" xml:space="preserve">
+    <value>Name</value>
+  </data>
+  <data name="Editor_NameOptional" xml:space="preserve">
+    <value>Optional</value>
+  </data>
+  <data name="Editor_MoreOptions.Header" xml:space="preserve">
+    <value>More options</value>
+  </data>
+  <data name="Editor_WorkingDirectory.Header" xml:space="preserve">
+    <value>Start in</value>
+  </data>
+  <data name="Editor_WorkingDirectory.PlaceholderText" xml:space="preserve">
+    <value>Optional folder</value>
+  </data>
+  <data name="Editor_RunAsAdmin.Content" xml:space="preserve">
+    <value>Run as administrator</value>
+  </data>
+  <data name="Editor_RunAsAdminHint.Text" xml:space="preserve">
+    <value>Windows asks for permission each time.</value>
+  </data>
+  <data name="Editor_HideWindow.Content" xml:space="preserve">
+    <value>Hide the window</value>
+  </data>
+  <data name="Editor_IfRunning.Header" xml:space="preserve">
+    <value>If it's already open</value>
+  </data>
+  <data name="Editor_IfRunningSwitch.Content" xml:space="preserve">
+    <value>Switch to it</value>
+  </data>
+  <data name="Editor_IfRunningNew.Content" xml:space="preserve">
+    <value>Start another</value>
+  </data>
+  <data name="Editor_Test.Content" xml:space="preserve">
+    <value>Test</value>
+  </data>
+  <data name="Test_Worked" xml:space="preserve">
+    <value>It opened.</value>
+  </data>
+  <data name="Test_Failed" xml:space="preserve">
+    <value>It didn't open: {0}.</value>
+    <comment>{0} is one of the Error_ texts.</comment>
+  </data>
+  <data name="SettingsPage_Title.Text" xml:space="preserve">
     <value>Settings</value>
+  </data>
+  <data name="Settings_StartWithWindows.Text" xml:space="preserve">
+    <value>Start with Windows</value>
+  </data>
+  <data name="Settings_StartWithWindowsDescription.Text" xml:space="preserve">
+    <value>Run NerdLaunch in the background when you sign in.</value>
+  </data>
+  <data name="Settings_StartWithWindowsSwitch.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Start with Windows</value>
+  </data>
+  <data name="Settings_NotifyOnError.Text" xml:space="preserve">
+    <value>Notify me when a key doesn't work</value>
+  </data>
+  <data name="Settings_NotifyOnErrorDescription.Text" xml:space="preserve">
+    <value>Show a quiet notification if an app or file can't be opened.</value>
+  </data>
+  <data name="Settings_NotifyOnErrorSwitch.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Notify me when a key doesn't work</value>
+  </data>
+  <data name="Settings_Theme.Text" xml:space="preserve">
+    <value>App theme</value>
+  </data>
+  <data name="Settings_ThemeDescription.Text" xml:space="preserve">
+    <value>Choose how this window looks.</value>
+  </data>
+  <data name="Settings_ThemeBox.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>App theme</value>
+  </data>
+  <data name="Settings_ThemeSystem.Content" xml:space="preserve">
+    <value>Use system setting</value>
+  </data>
+  <data name="Settings_ThemeLight.Content" xml:space="preserve">
+    <value>Light</value>
+  </data>
+  <data name="Settings_ThemeDark.Content" xml:space="preserve">
+    <value>Dark</value>
+  </data>
+  <data name="Settings_BackupHeader.Text" xml:space="preserve">
+    <value>Backup</value>
+  </data>
+  <data name="Settings_Export.Text" xml:space="preserve">
+    <value>Export keys</value>
+  </data>
+  <data name="Settings_ExportDescription.Text" xml:space="preserve">
+    <value>Save your keys to a file, to back them up or move them to another PC.</value>
+  </data>
+  <data name="Settings_ExportButton.Content" xml:space="preserve">
+    <value>Export…</value>
+  </data>
+  <data name="Settings_Import.Text" xml:space="preserve">
+    <value>Import keys</value>
+  </data>
+  <data name="Settings_ImportDescription.Text" xml:space="preserve">
+    <value>Add keys from a file. You review each one before it's turned on.</value>
+  </data>
+  <data name="Settings_ImportButton.Content" xml:space="preserve">
+    <value>Import…</value>
+  </data>
+  <data name="Settings_Folder.Text" xml:space="preserve">
+    <value>Settings folder</value>
+  </data>
+  <data name="Settings_FolderDescription.Text" xml:space="preserve">
+    <value>Where config.json is kept.</value>
+    <comment>config.json is a file name. Don't translate.</comment>
+  </data>
+  <data name="Settings_FolderButton.Content" xml:space="preserve">
+    <value>Open folder</value>
+  </data>
+  <data name="Settings_About.Text" xml:space="preserve">
+    <value>About NerdLaunch</value>
+  </data>
+  <data name="About_Version" xml:space="preserve">
+    <value>Version {0}</value>
+  </data>
+  <data name="About_Licence.Text" xml:space="preserve">
+    <value>Free and open source under the MIT licence.</value>
+  </data>
+  <data name="About_Repo.Content" xml:space="preserve">
+    <value>Source code on GitHub</value>
+  </data>
+  <data name="About_Privacy.Text" xml:space="preserve">
+    <value>This app never connects to the internet. Your keys and settings stay on this PC.</value>
+  </data>
+  <data name="Export_FileName" xml:space="preserve">
+    <value>NerdLaunch keys</value>
+    <comment>Suggested file name for exported keys.</comment>
+  </data>
+  <data name="Export_FileType" xml:space="preserve">
+    <value>NerdLaunch keys</value>
+    <comment>File type shown in the save dialog.</comment>
+  </data>
+  <data name="Import_ErrorTitle" xml:space="preserve">
+    <value>Couldn't import keys</value>
+  </data>
+  <data name="Import_TooLarge" xml:space="preserve">
+    <value>This file is bigger than 1 MB, so it isn't a NerdLaunch keys file.</value>
+  </data>
+  <data name="Import_NotABindingsFile" xml:space="preserve">
+    <value>This isn't a NerdLaunch keys file, or it uses an action NerdLaunch doesn't know.</value>
+  </data>
+  <data name="Import_NewerVersion" xml:space="preserve">
+    <value>This file is from a newer version of NerdLaunch.</value>
+  </data>
+  <data name="Import_InvalidBindings" xml:space="preserve">
+    <value>Some keys in this file aren't valid ({0}), so nothing was imported.</value>
+    <comment>{0} is one of the Problem_ texts.</comment>
+  </data>
+  <data name="Import_NoBindings" xml:space="preserve">
+    <value>This file has no keys in it.</value>
+  </data>
+  <data name="Import_ReadFailed" xml:space="preserve">
+    <value>The file couldn't be opened.</value>
+  </data>
+  <data name="ImportReview_Title" xml:space="preserve">
+    <value>Review keys before importing</value>
+  </data>
+  <data name="ImportReview_Intro.Text" xml:space="preserve">
+    <value>These keys come from a file. Check what each one opens before you turn it on. They're imported turned off.</value>
+  </data>
+  <data name="ImportReview_Import" xml:space="preserve">
+    <value>Import</value>
+  </data>
+  <data name="ImportReview_TurnAllOn.Content" xml:space="preserve">
+    <value>Turn all on</value>
+  </data>
+  <data name="ImportReview_Arguments" xml:space="preserve">
+    <value>Arguments: {0}</value>
+  </data>
+  <data name="ImportReview_StartIn" xml:space="preserve">
+    <value>Start in: {0}</value>
+  </data>
+  <data name="ImportReview_RunsAsAdmin" xml:space="preserve">
+    <value>Runs as administrator</value>
+  </data>
+  <data name="ImportReview_HidesWindow" xml:space="preserve">
+    <value>Runs with its window hidden</value>
+  </data>
+  <data name="ImportReview_TurnOn" xml:space="preserve">
+    <value>Turn on {0}</value>
+    <comment>{0} is the key's name. Read by screen readers.</comment>
+  </data>
+  <data name="Type_App" xml:space="preserve">
+    <value>App</value>
+  </data>
+  <data name="Type_File" xml:space="preserve">
+    <value>File or folder</value>
+  </data>
+  <data name="Type_Url" xml:space="preserve">
+    <value>Website</value>
+  </data>
+  <data name="Type_Command" xml:space="preserve">
+    <value>Command</value>
   </data>
 </root>

@@ -21,6 +21,7 @@ $failures = @()
 $forbiddenSource = 'System\.Net\.Http|System\.Net\.Sockets|System\.Net\.WebSockets|HttpClient|WebClient|TcpClient|UdpClient|WebView2|WebView'
 $allowedPackages = @(
     'Microsoft.WindowsAppSDK.WinUI',
+    'CommunityToolkit.Mvvm',
     'xunit.v3'
 )
 $forbiddenPackage = '^(System\.Net\.|Microsoft\.Extensions\.Http|.*HttpClient|.*WebSocket|.*Telemetry|.*ApplicationInsights|.*Sentry|.*AppCenter)'
