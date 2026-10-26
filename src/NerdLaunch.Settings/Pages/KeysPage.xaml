@@ -1,11 +1,212 @@
 <Page
     x:Class="NerdLaunch.Settings.Pages.KeysPage"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:services="using:NerdLaunch.Settings.Services"
+    xmlns:vm="using:NerdLaunch.Settings.ViewModels"
+    NavigationCacheMode="Required"
+    Loaded="OnLoaded"
+    Unloaded="OnUnloaded">
 
-  <ScrollViewer>
-    <StackPanel Padding="36,24,36,36" Spacing="8">
-      <TextBlock x:Uid="KeysPageTitle" Style="{StaticResource TitleTextBlockStyle}" />
+  <!-- Content fills the width up to 1000, left-aligned, like Windows Settings. -->
+  <Grid Padding="36,24,36,0">
+    <Grid.ColumnDefinitions>
+      <ColumnDefinition Width="*" MaxWidth="1000" />
+    </Grid.ColumnDefinitions>
+    <Grid.RowDefinitions>
+      <RowDefinition Height="Auto" />
+      <RowDefinition Height="Auto" />
+      <RowDefinition Height="Auto" />
+      <RowDefinition Height="*" />
+    </Grid.RowDefinitions>
+
+    <TextBlock x:Uid="KeysPage_Title" Style="{StaticResource TitleTextBlockStyle}" />
+
+    <!-- Command row -->
+    <StackPanel Grid.Row="1" Margin="0,16,0,0" Orientation="Horizontal" Spacing="8">
+      <Button
+          x:Uid="KeysPage_AddKey"
+          Style="{StaticResource AccentButtonStyle}"
+          IsEnabled="{x:Bind ViewModel.CanEdit, Mode=OneWay}"
+          Click="OnAddClick" />
+      <ToggleButton
+          x:Uid="KeysPage_PauseAll"
+          IsChecked="{x:Bind ViewModel.IsPaused, Mode=OneWay}"
+          IsEnabled="{x:Bind ViewModel.CanEdit, Mode=OneWay}"
+          Click="OnPauseClick" />
+      <TextBlock
+          Margin="8,0,0,0"
+          VerticalAlignment="Center"
+          Text="{x:Bind ViewModel.StatusText, Mode=OneWay}"
+          Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+          AutomationProperties.LiveSetting="Polite" />
     </StackPanel>
-  </ScrollViewer>
+
+    <!-- Things to know -->
+    <StackPanel Grid.Row="2" Spacing="8">
+      <InfoBar
+          x:Uid="KeysPage_AgentInfoBar"
+          Margin="0,12,0,0"
+          IsOpen="{x:Bind ViewModel.IsAgentMissing, Mode=OneWay}"
+          Visibility="{x:Bind ViewModel.IsAgentMissing, Mode=OneWay}"
+          IsClosable="False"
+          Severity="Warning">
+        <InfoBar.ActionButton>
+          <Button x:Uid="KeysPage_StartAgent" Click="OnStartAgentClick" />
+        </InfoBar.ActionButton>
+      </InfoBar>
+      <InfoBar
+          x:Uid="KeysPage_ReadOnlyInfoBar"
+          IsOpen="{x:Bind ViewModel.IsNewerVersion, Mode=OneWay}"
+          Visibility="{x:Bind ViewModel.IsNewerVersion, Mode=OneWay}"
+          IsClosable="False"
+          Severity="Warning" />
+      <InfoBar
+          x:Uid="KeysPage_UnreadableInfoBar"
+          IsOpen="{x:Bind ViewModel.IsUnreadable, Mode=OneWay}"
+          Visibility="{x:Bind ViewModel.IsUnreadable, Mode=OneWay}"
+          IsClosable="False"
+          Severity="Error" />
+      <InfoBar
+          x:Name="InvalidFileInfoBar"
+          IsOpen="{x:Bind ViewModel.HasInvalidFile, Mode=OneWay}"
+          Visibility="{x:Bind ViewModel.HasInvalidFile, Mode=OneWay}"
+          Message="{x:Bind ViewModel.InvalidFileMessage, Mode=OneWay}"
+          Severity="Error" />
+      <InfoBar
+          x:Name="SaveFailedInfoBar"
+          IsOpen="{x:Bind ViewModel.SaveFailed, Mode=OneWay}"
+          Visibility="{x:Bind ViewModel.SaveFailed, Mode=OneWay}"
+          Severity="Error" />
+    </StackPanel>
+
+    <!-- The keys -->
+    <ListView
+        x:Name="KeysList"
+        Grid.Row="3"
+        Margin="-16,20,-16,0"
+        Padding="16,0,16,24"
+        SelectionMode="None"
+        IsItemClickEnabled="True"
+        ItemClick="OnCardClick"
+        ItemsSource="{x:Bind ViewModel.Cards}"
+        ItemContainerStyle="{StaticResource KeyCardItemStyle}"
+        Visibility="{x:Bind ViewModel.HasCards, Mode=OneWay}">
+      <ListView.ItemTemplate>
+        <DataTemplate x:DataType="vm:BindingCardViewModel">
+          <Grid ColumnSpacing="16" AutomationProperties.Name="{x:Bind Name, Mode=OneWay}">
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="Auto" />
+              <ColumnDefinition Width="*" />
+              <ColumnDefinition Width="Auto" />
+              <ColumnDefinition Width="Auto" />
+              <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+
+            <Grid Width="32" Height="32" VerticalAlignment="Center">
+              <Image Source="{x:Bind Icon, Mode=OneWay}" Visibility="{x:Bind HasIcon, Mode=OneWay}" />
+              <FontIcon FontSize="24" Glyph="{x:Bind Glyph, Mode=OneWay}" Visibility="{x:Bind ShowGlyph, Mode=OneWay}" />
+            </Grid>
+
+            <StackPanel Grid.Column="1" VerticalAlignment="Center">
+              <TextBlock Text="{x:Bind Name, Mode=OneWay}" TextTrimming="CharacterEllipsis" />
+              <TextBlock Text="{x:Bind Summary, Mode=OneWay}" Style="{StaticResource CardDescriptionStyle}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" />
+              <StackPanel Margin="0,2,0,0" Orientation="Horizontal" Spacing="6" Visibility="{x:Bind HasWarning, Mode=OneWay}">
+                <FontIcon FontSize="12" Glyph="&#xE7BA;" Foreground="{ThemeResource SystemFillColorCautionBrush}" />
+                <TextBlock Text="{x:Bind Warning, Mode=OneWay}" Style="{StaticResource CaptionTextBlockStyle}" TextWrapping="Wrap" />
+              </StackPanel>
+            </StackPanel>
+
+            <ItemsControl
+                Grid.Column="2"
+                VerticalAlignment="Center"
+                IsTabStop="False"
+                ItemsSource="{x:Bind KeyCaps, Mode=OneWay}"
+                ItemTemplate="{StaticResource KeyCapTemplate}"
+                ItemsPanel="{StaticResource KeyCapsPanel}"
+                AutomationProperties.Name="{x:Bind ShortcutSpeech, Mode=OneWay}" />
+
+            <ToggleSwitch
+                Grid.Column="3"
+                MinWidth="0"
+                VerticalAlignment="Center"
+                OnContent=""
+                OffContent=""
+                IsOn="{x:Bind IsEnabled, Mode=TwoWay}"
+                IsEnabled="{x:Bind CanEdit, Mode=OneWay}"
+                AutomationProperties.Name="{x:Bind EnableSwitchName, Mode=OneWay}" />
+
+            <Button
+                Grid.Column="4"
+                Width="36"
+                Height="36"
+                Padding="0"
+                VerticalAlignment="Center"
+                Background="Transparent"
+                BorderThickness="0"
+                IsEnabled="{x:Bind CanEdit, Mode=OneWay}"
+                AutomationProperties.Name="{x:Bind MoreOptionsName, Mode=OneWay}"
+                ToolTipService.ToolTip="{x:Bind MoreOptionsName, Mode=OneWay}">
+              <FontIcon FontSize="16" Glyph="&#xE712;" />
+              <Button.Flyout>
+                <MenuFlyout Placement="BottomEdgeAlignedRight">
+                  <MenuFlyoutItem x:Uid="Menu_Edit" Click="OnEditClick">
+                    <MenuFlyoutItem.Icon>
+                      <FontIcon Glyph="&#xE70F;" />
+                    </MenuFlyoutItem.Icon>
+                  </MenuFlyoutItem>
+                  <MenuFlyoutItem x:Uid="Menu_Duplicate" Click="OnDuplicateClick">
+                    <MenuFlyoutItem.Icon>
+                      <FontIcon Glyph="&#xE8C8;" />
+                    </MenuFlyoutItem.Icon>
+                  </MenuFlyoutItem>
+                  <MenuFlyoutSeparator />
+                  <MenuFlyoutItem x:Uid="Menu_MoveUp" IsEnabled="{x:Bind CanMoveUp, Mode=OneWay}" Click="OnMoveUpClick">
+                    <MenuFlyoutItem.Icon>
+                      <FontIcon Glyph="&#xE74A;" />
+                    </MenuFlyoutItem.Icon>
+                  </MenuFlyoutItem>
+                  <MenuFlyoutItem x:Uid="Menu_MoveDown" IsEnabled="{x:Bind CanMoveDown, Mode=OneWay}" Click="OnMoveDownClick">
+                    <MenuFlyoutItem.Icon>
+                      <FontIcon Glyph="&#xE74B;" />
+                    </MenuFlyoutItem.Icon>
+                  </MenuFlyoutItem>
+                  <MenuFlyoutSeparator />
+                  <MenuFlyoutItem x:Uid="Menu_Delete" Click="OnDeleteClick">
+                    <MenuFlyoutItem.Icon>
+                      <FontIcon Glyph="&#xE74D;" />
+                    </MenuFlyoutItem.Icon>
+                  </MenuFlyoutItem>
+                </MenuFlyout>
+              </Button.Flyout>
+            </Button>
+          </Grid>
+        </DataTemplate>
+      </ListView.ItemTemplate>
+    </ListView>
+
+    <!-- Empty state -->
+    <StackPanel
+        Grid.Row="3"
+        MaxWidth="420"
+        Margin="0,48,0,0"
+        HorizontalAlignment="Center"
+        VerticalAlignment="Top"
+        Spacing="12"
+        Visibility="{x:Bind ViewModel.IsEmpty, Mode=OneWay}">
+      <FontIcon HorizontalAlignment="Center" FontSize="48" Glyph="&#xE765;" />
+      <TextBlock x:Uid="Empty_Title" HorizontalAlignment="Center" Style="{StaticResource SubtitleTextBlockStyle}" />
+      <TextBlock x:Uid="Empty_Body" HorizontalAlignment="Center" TextAlignment="Center" TextWrapping="Wrap" />
+      <Button
+          x:Uid="Empty_AddKey"
+          HorizontalAlignment="Center"
+          Style="{StaticResource AccentButtonStyle}"
+          IsEnabled="{x:Bind ViewModel.CanEdit, Mode=OneWay}"
+          Click="OnAddClick" />
+      <HyperlinkButton
+          x:Uid="Empty_CustomDriveLink"
+          HorizontalAlignment="Center"
+          NavigateUri="{x:Bind services:Links.CustomDrive}" />
+    </StackPanel>
+  </Grid>
 </Page>
