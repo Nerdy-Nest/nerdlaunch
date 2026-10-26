@@ -15,6 +15,13 @@ $platform = if ($Rid -eq 'win-arm64') { 'ARM64' } else { 'x64' }
 # The agent's disk budget from the brief.
 $agentMaxBytes = 5MB
 
+# Native AOT finds the C++ linker through vcvarsall, which calls vswhere.exe by name.
+# Some Visual Studio installs don't put its folder on PATH, so add it for this process.
+$vsInstaller = Join-Path ${env:ProgramFiles(x86)} 'Microsoft Visual Studio\Installer'
+if ((Test-Path $vsInstaller) -and ($env:PATH -notlike "*$vsInstaller*")) {
+    $env:PATH = "$env:PATH;$vsInstaller"
+}
+
 if (Test-Path $out) {
     Remove-Item $out -Recurse -Force
 }
