@@ -1,21 +1,22 @@
 using NerdLaunch.Core.Config;
 using NerdLaunch.Core.Status;
-using NerdLaunch.Windows;
 using static NerdLaunch.Windows.Interop.Win32Errors;
 
-namespace NerdLaunch.Agent;
+namespace NerdLaunch.Windows;
 
 /// <summary>
 /// Runs a binding's action. Every action goes through ShellExecuteEx, the way
 /// Explorer opens things; nothing is passed through a command shell.
 /// </summary>
-internal static class ActionRunner
+public static class ActionRunner
 {
     /// <summary>
     /// Returns null on success, or what went wrong.
     /// </summary>
     public static ActionError? Run(LaunchAction action)
     {
+        ArgumentNullException.ThrowIfNull(action);
+
         if (string.IsNullOrWhiteSpace(action.Target)
             || (action.Type == ActionType.Url && !ConfigValidator.IsWebAddress(action.Target)))
         {
