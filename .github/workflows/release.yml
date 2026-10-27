@@ -91,11 +91,15 @@ jobs:
         working-directory: dist
         run: sha256sum * > SHA256SUMS.txt
 
+      # Attestations need a public repo (or GitHub Enterprise Cloud for a private one).
       - uses: actions/attest-build-provenance@v4
+        if: ${{ !github.event.repository.private }}
         with:
           subject-path: dist/NerdLaunch-*
 
       - name: Release notes
+        env:
+          PRIVATE_REPO: ${{ github.event.repository.private }}
         run: |
           {
             echo "NerdLaunch ${GITHUB_REF_NAME#v}. See CHANGELOG.md for what's new."
@@ -113,8 +117,10 @@ jobs:
             echo '```'
             cat dist/SHA256SUMS.txt
             echo '```'
-            echo
-            echo "Each file also has a build provenance attestation: \`gh attestation verify <file> --repo ${GITHUB_REPOSITORY}\`"
+            if [ "$PRIVATE_REPO" != "true" ]; then
+              echo
+              echo "Each file also has a build provenance attestation: \`gh attestation verify <file> --repo ${GITHUB_REPOSITORY}\`"
+            fi
           } > notes.md
 
       - name: Publish release
