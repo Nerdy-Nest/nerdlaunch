@@ -1,0 +1,123 @@
+name: release
+
+# Builds the downloads for a version tag (v1.0.0) and publishes a GitHub release
+# with SHA-256 checksums in the notes and build provenance attestations, so
+# anyone can check exactly which commit and workflow produced each file.
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: read
+
+env:
+  # The .NET CLI and the test platform both send usage data unless told not to.
+  DOTNET_CLI_TELEMETRY_OPTOUT: 1
+  TESTINGPLATFORM_TELEMETRY_OPTOUT: 1
+  DOTNET_NOLOGO: 1
+
+jobs:
+  build:
+    runs-on: windows-latest
+    strategy:
+      matrix:
+        include:
+          - platform: x64
+            rid: win-x64
+          - platform: ARM64
+            rid: win-arm64
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+
+      - name: Version from tag
+        shell: pwsh
+        run: '"VERSION=$("${{ github.ref_name }}".TrimStart("v"))" >> $env:GITHUB_ENV'
+
+      - name: Restore
+        run: dotnet restore NerdLaunch.slnx -p:Platform=${{ matrix.platform }}
+
+      - name: No-network check
+        shell: pwsh
+        run: ./scripts/check-no-network.ps1
+
+      - name: Test
+        if: matrix.platform == 'x64'
+        run: dotnet test --project tests/NerdLaunch.Core.Tests -c Release
+
+      - name: Publish
+        shell: pwsh
+        run: ./scripts/publish.ps1 -Rid ${{ matrix.rid }} -Version $env:VERSION
+
+      - name: Install Inno Setup if missing
+        shell: pwsh
+        run: |
+          if (-not (Test-Path "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe") -and -not (Test-Path "$env:ProgramFiles\Inno Setup 7\ISCC.exe")) {
+            choco install innosetup --no-progress -y
+          }
+
+      - name: Installer and portable zip
+        shell: pwsh
+        run: ./scripts/package.ps1 -Rid ${{ matrix.rid }} -Version $env:VERSION
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: release-${{ matrix.rid }}
+          path: artifacts/release/*
+          if-no-files-found: error
+
+  release:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
+
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: release-*
+          path: dist
+          merge-multiple: true
+
+      - name: Checksums
+        working-directory: dist
+        run: sha256sum * > SHA256SUMS.txt
+
+      - uses: actions/attest-build-provenance@v4
+        with:
+          subject-path: dist/NerdLaunch-*
+
+      - name: Release notes
+        run: |
+          {
+            echo "NerdLaunch ${GITHUB_REF_NAME#v}. See CHANGELOG.md for what's new."
+            echo
+            echo "**Downloads:** \`Setup-x64\` for most PCs, \`Setup-arm64\` for Windows on Arm. The portable zips run without installing."
+            echo
+            echo "The installers aren't code-signed yet, so Windows SmartScreen may say it \"protected your PC\". Choose **More info**, then **Run anyway**. You can check that a download is exactly what this release built:"
+            echo
+            echo '```'
+            echo 'Get-FileHash .\NerdLaunch-*-Setup-x64.exe -Algorithm SHA256'
+            echo '```'
+            echo
+            echo "### SHA-256 checksums"
+            echo
+            echo '```'
+            cat dist/SHA256SUMS.txt
+            echo '```'
+            echo
+            echo "Each file also has a build provenance attestation: \`gh attestation verify <file> --repo ${GITHUB_REPOSITORY}\`"
+          } > notes.md
+
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" dist/* --repo "$GITHUB_REPOSITORY" --title "NerdLaunch ${GITHUB_REF_NAME#v}" --notes-file notes.md
