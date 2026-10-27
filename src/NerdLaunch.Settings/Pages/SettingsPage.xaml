@@ -160,10 +160,13 @@
             </StackPanel>
           </Grid>
         </Expander.Header>
-        <StackPanel Spacing="8">
+        <StackPanel Spacing="12">
+          <TextBlock x:Uid="About_Intro" TextWrapping="Wrap" />
           <TextBlock x:Uid="About_Privacy" TextWrapping="Wrap" />
           <TextBlock x:Uid="About_Licence" TextWrapping="Wrap" />
-          <HyperlinkButton x:Uid="About_Repo" Padding="0,4" NavigateUri="{x:Bind services:Links.Repository}" />
+          <TextBlock TextWrapping="Wrap">
+            <Run Text="{x:Bind vm:SettingsViewModel.VersionText}" /><Run x:Uid="About_Separator" /><Hyperlink NavigateUri="{x:Bind services:Links.Repository}"><Run x:Uid="About_Repo" /></Hyperlink>
+          </TextBlock>
         </StackPanel>
       </Expander>
     </StackPanel>

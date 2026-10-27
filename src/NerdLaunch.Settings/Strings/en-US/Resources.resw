@@ -465,14 +465,22 @@ Start it again without "Run as administrator".</value>
   <data name="About_Version" xml:space="preserve">
     <value>Version {0}</value>
   </data>
-  <data name="About_Licence.Text" xml:space="preserve">
-    <value>Free and open source under the MIT licence.</value>
-  </data>
-  <data name="About_Repo.Content" xml:space="preserve">
-    <value>Source code on GitHub</value>
+  <data name="About_Intro.Text" xml:space="preserve">
+    <value>NerdLaunch turns spare keys on your keyboard or macropad into instant shortcuts. Give a key a job, such as opening an app, a folder, a website or a command, and it’s one press away from then on.</value>
   </data>
   <data name="About_Privacy.Text" xml:space="preserve">
-    <value>This app never connects to the internet. Your keys and settings stay on this PC.</value>
+    <value>NerdLaunch never connects to the internet. There’s no tracking, no account and no data collection. It only listens for the key combinations you set up, never anything else you type. Your settings stay in one file on this PC.</value>
+  </data>
+  <data name="About_Licence.Text" xml:space="preserve">
+    <value>Free and open source under the MIT licence. Made by Nerdy Nest.</value>
+    <comment>Nerdy Nest is a company name. Don't translate it.</comment>
+  </data>
+  <data name="About_Separator.Text" xml:space="preserve">
+    <value> · </value>
+    <comment>Between the version and the source code link.</comment>
+  </data>
+  <data name="About_Repo.Text" xml:space="preserve">
+    <value>View source on GitHub</value>
   </data>
   <data name="Export_FileName" xml:space="preserve">
     <value>NerdLaunch keys</value>
