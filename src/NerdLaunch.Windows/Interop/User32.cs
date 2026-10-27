@@ -6,6 +6,8 @@ public static unsafe partial class User32
 {
     public const uint WM_NULL = 0x0000;
     public const uint WM_DESTROY = 0x0002;
+    public const uint WM_CLOSE = 0x0010;
+    public const uint WM_ENDSESSION = 0x0016;
     public const uint WM_SETTINGCHANGE = 0x001A;
     public const uint WM_CONTEXTMENU = 0x007B;
     public const uint WM_DISPLAYCHANGE = 0x007E;

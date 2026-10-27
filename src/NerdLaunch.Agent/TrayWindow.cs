@@ -141,6 +141,19 @@ internal sealed unsafe class TrayWindow : IDisposable
             case WM_TIMER:
                 _agent.OnTimer((nuint)wParam);
                 return true;
+
+            // Asked to close (the installer, the uninstaller): quit like Quit in the menu.
+            case WM_CLOSE:
+                PostQuitMessage(0);
+                return true;
+
+            // Signing out, shutting down, or the installer closing apps through
+            // Restart Manager: remove the tray icon now, then quit.
+            case WM_ENDSESSION when wParam != 0:
+                _agent.Dispose();
+                _icon.Dispose();
+                PostQuitMessage(0);
+                return true;
             case WM_SETTINGCHANGE when lParam != 0 && Marshal.PtrToStringUni(lParam) == SystemTheme.ChangedMessage:
             case WM_DPICHANGED:
             case WM_DISPLAYCHANGE:
