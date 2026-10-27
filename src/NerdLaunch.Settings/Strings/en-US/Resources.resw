@@ -277,7 +277,7 @@ Start it again without "Run as administrator".</value>
   <data name="ShortcutWarning_WindowsShortcut" xml:space="preserve">
     <value>Windows uses this shortcut. Pick another so you don't lose it.</value>
   </data>
-  <data name="Editor_ActionType.Header" xml:space="preserve">
+  <data name="Editor_ActionLabel.Text" xml:space="preserve">
     <value>Action</value>
   </data>
   <data name="Editor_TypeApp.Content" xml:space="preserve">
@@ -370,7 +370,7 @@ Start it again without "Run as administrator".</value>
   <data name="Editor_HideWindow.Content" xml:space="preserve">
     <value>Hide the window</value>
   </data>
-  <data name="Editor_IfRunning.Header" xml:space="preserve">
+  <data name="Editor_IfRunningLabel.Text" xml:space="preserve">
     <value>If it's already open</value>
   </data>
   <data name="Editor_IfRunningSwitch.Content" xml:space="preserve">

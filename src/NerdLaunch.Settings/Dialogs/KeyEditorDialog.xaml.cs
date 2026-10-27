@@ -1,3 +1,4 @@
+using System.Globalization;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using NerdLaunch.Settings.Services;
@@ -31,6 +32,10 @@ internal sealed partial class KeyEditorDialog : ContentDialog
     }
 
     private void OnUseSuggestionClick(object sender, RoutedEventArgs e) => ViewModel.UseSuggestion();
+
+    private void OnTypeChecked(object sender, RoutedEventArgs e) => ViewModel.TypeIndex = TagOf(sender);
+
+    private void OnIfRunningChecked(object sender, RoutedEventArgs e) => ViewModel.IfRunningIndex = TagOf(sender);
 
     // When More options opens and grows, scroll so its options can be seen.
     private void OnMoreOptionsSizeChanged(object sender, SizeChangedEventArgs e)
@@ -82,4 +87,7 @@ internal sealed partial class KeyEditorDialog : ContentDialog
         ViewModel.UseInstalledApp((InstalledAppItem)e.ClickedItem);
         AppsFlyout.Hide();
     }
+
+    private static int TagOf(object sender) =>
+        int.Parse((string)((FrameworkElement)sender).Tag, CultureInfo.InvariantCulture);
 }

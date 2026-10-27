@@ -64,7 +64,7 @@ internal sealed partial class KeyEditorViewModel : ObservableObject
 
     /// <summary>The selected <see cref="ActionType"/>, as an index for RadioButtons.</summary>
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(IsApp), nameof(IsFile), nameof(IsCommand), nameof(ShowArguments), nameof(ShowMoreOptions), nameof(TargetHeader), nameof(TargetPlaceholder))]
+    [NotifyPropertyChangedFor(nameof(IsApp), nameof(IsFile), nameof(IsUrl), nameof(IsCommand), nameof(ShowArguments), nameof(ShowMoreOptions), nameof(TargetHeader), nameof(TargetPlaceholder))]
     public partial int TypeIndex { get; set; }
 
     public ActionType Type => (ActionType)TypeIndex;
@@ -72,6 +72,8 @@ internal sealed partial class KeyEditorViewModel : ObservableObject
     public bool IsApp => Type == ActionType.App;
 
     public bool IsFile => Type == ActionType.File;
+
+    public bool IsUrl => Type == ActionType.Url;
 
     public bool IsCommand => Type == ActionType.Command;
 
@@ -100,7 +102,12 @@ internal sealed partial class KeyEditorViewModel : ObservableObject
 
     /// <summary>0: switch to it, 1: start another.</summary>
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsSwitchIfRunning), nameof(IsNewIfRunning))]
     public partial int IfRunningIndex { get; set; }
+
+    public bool IsSwitchIfRunning => IfRunningIndex == 0;
+
+    public bool IsNewIfRunning => IfRunningIndex == 1;
 
     [ObservableProperty]
     public partial string Name { get; set; } = "";

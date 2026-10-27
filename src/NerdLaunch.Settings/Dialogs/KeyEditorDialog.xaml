@@ -62,15 +62,24 @@
 
     <!-- 2. Action -->
     <StackPanel Spacing="12">
-      <RadioButtons
-          x:Uid="Editor_ActionType"
-          MaxColumns="4"
-          SelectedIndex="{x:Bind ViewModel.TypeIndex, Mode=TwoWay}">
-        <RadioButton x:Uid="Editor_TypeApp" />
-        <RadioButton x:Uid="Editor_TypeFile" />
-        <RadioButton x:Uid="Editor_TypeUrl" />
-        <RadioButton x:Uid="Editor_TypeCommand" />
-      </RadioButtons>
+      <!-- Plain radio buttons rather than a RadioButtons control, whose
+           accessibility "select" fails for some items (seen with UI Automation).
+           Tab enters the group once and the arrow keys move within it, as before. -->
+      <StackPanel Spacing="4">
+        <TextBlock x:Uid="Editor_ActionLabel" />
+        <Grid TabFocusNavigation="Once" XYFocusKeyboardNavigation="Enabled">
+          <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*" />
+            <ColumnDefinition Width="*" />
+            <ColumnDefinition Width="*" />
+            <ColumnDefinition Width="*" />
+          </Grid.ColumnDefinitions>
+          <RadioButton x:Uid="Editor_TypeApp" MinWidth="0" GroupName="ActionType" Tag="0" IsChecked="{x:Bind ViewModel.IsApp, Mode=OneWay}" Checked="OnTypeChecked" />
+          <RadioButton x:Uid="Editor_TypeFile" Grid.Column="1" MinWidth="0" GroupName="ActionType" Tag="1" IsChecked="{x:Bind ViewModel.IsFile, Mode=OneWay}" Checked="OnTypeChecked" />
+          <RadioButton x:Uid="Editor_TypeUrl" Grid.Column="2" MinWidth="0" GroupName="ActionType" Tag="2" IsChecked="{x:Bind ViewModel.IsUrl, Mode=OneWay}" Checked="OnTypeChecked" />
+          <RadioButton x:Uid="Editor_TypeCommand" Grid.Column="3" MinWidth="0" GroupName="ActionType" Tag="3" IsChecked="{x:Bind ViewModel.IsCommand, Mode=OneWay}" Checked="OnTypeChecked" />
+        </Grid>
+      </StackPanel>
 
       <StackPanel Spacing="8">
         <TextBox
@@ -168,13 +177,13 @@
             x:Uid="Editor_HideWindow"
             Visibility="{x:Bind ViewModel.IsCommand, Mode=OneWay}"
             IsChecked="{x:Bind ViewModel.HideWindow, Mode=TwoWay}" />
-        <RadioButtons
-            x:Uid="Editor_IfRunning"
-            Visibility="{x:Bind ViewModel.IsApp, Mode=OneWay}"
-            SelectedIndex="{x:Bind ViewModel.IfRunningIndex, Mode=TwoWay}">
-          <RadioButton x:Uid="Editor_IfRunningSwitch" />
-          <RadioButton x:Uid="Editor_IfRunningNew" />
-        </RadioButtons>
+        <StackPanel Visibility="{x:Bind ViewModel.IsApp, Mode=OneWay}">
+          <TextBlock x:Uid="Editor_IfRunningLabel" Margin="0,0,0,4" />
+          <StackPanel TabFocusNavigation="Once" XYFocusKeyboardNavigation="Enabled">
+            <RadioButton x:Uid="Editor_IfRunningSwitch" GroupName="IfRunning" Tag="0" IsChecked="{x:Bind ViewModel.IsSwitchIfRunning, Mode=OneWay}" Checked="OnIfRunningChecked" />
+            <RadioButton x:Uid="Editor_IfRunningNew" GroupName="IfRunning" Tag="1" IsChecked="{x:Bind ViewModel.IsNewIfRunning, Mode=OneWay}" Checked="OnIfRunningChecked" />
+          </StackPanel>
+        </StackPanel>
       </StackPanel>
     </Expander>
 
