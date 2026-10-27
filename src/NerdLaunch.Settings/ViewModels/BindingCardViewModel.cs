@@ -77,7 +77,7 @@ internal sealed partial class BindingCardViewModel : ObservableObject
 
         Binding = binding;
         Name = binding.DisplayName;
-        Summary = SummaryFor(binding.Action);
+        Summary = SummaryFor(binding);
         KeyCaps = binding.Shortcut.KeyCaps;
         ShortcutSpeech = Strings.Speak(binding.Shortcut);
         Icon = IconCache.For(binding.Action);
@@ -111,9 +111,16 @@ internal sealed partial class BindingCardViewModel : ObservableObject
     /// <summary>
     /// "Opens Spotify", "Runs backup as administrator".
     /// </summary>
-    public static string SummaryFor(LaunchAction action)
+    public static string SummaryFor(KeyBinding binding)
     {
-        var summary = Strings.Format(action.Type == ActionType.Command ? "Summary_Runs" : "Summary_Opens", action.TargetName);
+        var action = binding.Action;
+
+        // A Start menu app's target is an id ("Microsoft.WindowsCalculator_8wekyb3d8bbwe!App"),
+        // so its own name, filled in from the installed apps list, reads better.
+        var isStartMenuApp = action.Target.StartsWith(@"shell:AppsFolder\", StringComparison.OrdinalIgnoreCase);
+        var target = isStartMenuApp ? binding.DisplayName : action.TargetName;
+
+        var summary = Strings.Format(action.Type == ActionType.Command ? "Summary_Runs" : "Summary_Opens", target);
         return action.RunAsAdmin && action.Type is ActionType.App or ActionType.Command
             ? Strings.Format("Summary_AsAdmin", summary)
             : summary;
