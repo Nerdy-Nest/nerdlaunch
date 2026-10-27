@@ -24,7 +24,7 @@ AppVersion={#Version}
 AppVerName=NerdLaunch {#Version}
 AppPublisher=Nerdy Nest
 AppPublisherURL=https://nerdy-nest.com
-AppSupportURL=https://github.com/nerdy-nest/nerdlaunch
+AppSupportURL=https://github.com/Nerdy-Nest/nerdlaunch
 VersionInfoVersion={#Version}
 
 ; Per user, no admin prompt: {userpf} is %LOCALAPPDATA%\Programs.

@@ -8,7 +8,7 @@ Turn any keyboard or macropad into a launcher. Press a key combination and NerdL
 
 ## Install
 
-1. Download the installer from [Releases](https://github.com/nerdy-nest/nerdlaunch/releases): `Setup-x64` for most PCs, `Setup-arm64` for Windows on Arm.
+1. Download the installer from [Releases](https://github.com/Nerdy-Nest/nerdlaunch/releases): `Setup-x64` for most PCs, `Setup-arm64` for Windows on Arm.
 2. Run it. It installs just for you, so it never asks for administrator rights.
 3. NerdLaunch starts in the notification area (by the clock). Click its icon to open the settings.
 
@@ -35,12 +35,12 @@ Turn on **Start with Windows** in Settings so your keys work after you restart.
 
 ### With a Nerdy Nest macropad and Custom Drive
 
-The browser can't open apps, so the two work together:
+[Custom Drive](https://custom-drive.nerdy-nest.com) is the web driver for the Nerdy Nest boards that don't come with a web driver of their own. The browser can't open apps, so the two work together:
 
-1. In [Custom Drive](https://nerdy-nest.com), set a macropad key to a spare key such as **F13** to **F24**, or **Ctrl+Alt+F13** and up. Nothing else on your PC uses these.
+1. In Custom Drive, set a macropad key to a spare key such as **F13** to **F24**, or **Ctrl+Alt+F13** and up. Nothing else on your PC uses these.
 2. In NerdLaunch, add a key and press that macropad key. NerdLaunch suggests the next free one if you haven't set it up yet.
 
-NerdLaunch never talks to the macropad itself, so it works with any keyboard, macropad or tool that can send a key combination.
+NerdLaunch never talks to the macropad itself, so it works with any keyboard, macropad or tool that can send a key combination, including boards that have their own driver software.
 
 ## Good to know
 
@@ -61,7 +61,7 @@ Use **Settings > Apps > Installed apps > NerdLaunch > Uninstall**. It removes th
 You need Windows, the [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0), and Visual Studio's "Desktop development with C++" workload (the tray agent is compiled with Native AOT).
 
 ```powershell
-git clone https://github.com/nerdy-nest/nerdlaunch
+git clone https://github.com/Nerdy-Nest/nerdlaunch
 cd nerdlaunch
 ./scripts/publish.ps1
 ```

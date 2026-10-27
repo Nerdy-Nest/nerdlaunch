@@ -226,7 +226,7 @@ The app can start programs, so the rules below are requirements, not nice-to-hav
 
 ## Repo and releases
 
-Public repo `nerdy-nest/nerdlaunch` (account to confirm), MIT licence, with releases built by GitHub Actions from tagged commits so anyone can see exactly what went into a download.
+Public repo `Nerdy-Nest/nerdlaunch`, MIT licence, with releases built by GitHub Actions from tagged commits so anyone can see exactly what went into a download.
 
 ```
 nerdlaunch/

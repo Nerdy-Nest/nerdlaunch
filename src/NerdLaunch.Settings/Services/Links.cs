@@ -6,9 +6,9 @@ namespace NerdLaunch.Settings.Services;
 /// </summary>
 internal static class Links
 {
-    public static readonly Uri CustomDrive = new("https://nerdy-nest.com");
+    public static readonly Uri CustomDrive = new("https://custom-drive.nerdy-nest.com");
 
-    public static readonly Uri Repository = new("https://github.com/nerdy-nest/nerdlaunch");
+    public static readonly Uri Repository = new("https://github.com/Nerdy-Nest/nerdlaunch");
 
-    public static readonly Uri Licence = new("https://github.com/nerdy-nest/nerdlaunch/blob/main/LICENSE");
+    public static readonly Uri Licence = new("https://github.com/Nerdy-Nest/nerdlaunch/blob/main/LICENSE");
 }
