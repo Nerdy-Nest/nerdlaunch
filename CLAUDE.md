@@ -25,6 +25,7 @@ A Windows tray app that runs an action when a registered key combination is pres
 dotnet build -c Release -p:Platform=x64
 dotnet test --project tests/NerdLaunch.Core.Tests
 ./scripts/publish.ps1 -Rid win-x64      # agent + settings into artifacts/publish/win-x64
+./scripts/package.ps1 -Rid win-x64      # installer + portable zip into artifacts/release (needs Inno Setup)
 ```
 
 Native AOT needs the Visual Studio "Desktop development with C++" workload (plus the ARM64 build tools for win-arm64).
