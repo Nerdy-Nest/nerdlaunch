@@ -3,7 +3,9 @@
 param(
     [ValidateSet('win-x64', 'win-arm64')]
     [string] $Rid = 'win-x64',
-    [string] $Configuration = 'Release'
+    [string] $Configuration = 'Release',
+    # Overrides the version in Directory.Build.props (the release workflow passes the tag's).
+    [string] $Version
 )
 
 $ErrorActionPreference = 'Stop'
@@ -26,11 +28,20 @@ if (Test-Path $out) {
     Remove-Item $out -Recurse -Force
 }
 
-dotnet publish "$root/src/NerdLaunch.Agent/NerdLaunch.Agent.csproj" -c $Configuration -r $Rid -o $out
+# No debug symbols in what ships (the agent's native PDB alone is several MB).
+$common = @('-c', $Configuration, '-r', $Rid, '-o', $out, '-p:DebugType=none', '-p:NativeDebugSymbols=false')
+if ($Version) {
+    $common += "-p:Version=$Version"
+}
+
+dotnet publish "$root/src/NerdLaunch.Agent/NerdLaunch.Agent.csproj" @common
 if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
-dotnet publish "$root/src/NerdLaunch.Settings/NerdLaunch.Settings.csproj" -c $Configuration -r $Rid -p:Platform=$platform -o $out
+dotnet publish "$root/src/NerdLaunch.Settings/NerdLaunch.Settings.csproj" @common -p:Platform=$platform
 if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+# A symbols file left over from an earlier local build can still be copied in.
+Get-ChildItem $out -Recurse -Filter *.pdb | Remove-Item
 
 $agentBytes = (Get-Item (Join-Path $out 'NerdLaunch.exe')).Length
 Write-Host ('NerdLaunch.exe is {0:N2} MB (budget {1:N0} MB)' -f ($agentBytes / 1MB), ($agentMaxBytes / 1MB))
