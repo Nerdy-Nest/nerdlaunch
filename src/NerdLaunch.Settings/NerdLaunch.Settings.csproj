@@ -21,6 +21,11 @@
     <!-- Despite the name, this is what copies compiled XAML and resources.pri into publish output. -->
     <EnableMsixTooling>true</EnableMsixTooling>
     <SelfContained>true</SelfContained>
+    <PublishAot>true</PublishAot>
+    <!-- The C#/WinRT generator writes unsafe code for every list handed to XAML (ItemsSource);
+         without it Native AOT builds but the window fails to open. Level 2 warns about any it misses. -->
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <CsWinRTAotWarningLevel>2</CsWinRTAotWarningLevel>
     <!-- Program.cs has its own Main for the single-instance check. -->
     <DefineConstants>$(DefineConstants);DISABLE_XAML_GENERATED_MAIN</DefineConstants>
     <!-- WinUI asks for InteractiveExperiences 2.1.8, which isn't on nuget.org; 2.1.9 is used. Keep it a warning. -->
