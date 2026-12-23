@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://nerdlaunch.nerdy-nest.com/sitemap.xml
