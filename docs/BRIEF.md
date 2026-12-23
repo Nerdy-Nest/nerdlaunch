@@ -29,7 +29,7 @@ Native C# on .NET 10 (LTS), split into two programs so only a few MB run in the 
 
 - **Agent** (`NerdLaunch.Agent`): plain Win32, no UI framework, compiled with Native AOT. Registers hotkeys, runs actions, owns the tray icon. Target: under 10 MB of memory when idle and under 5 MB on disk.
 - **Settings app** (`NerdLaunch.Settings`): the Fluent window described in UI and UX. Started from the tray's Open item, edits `config.json`, and fully exits when its window closes.
-- **How they talk:** after saving, the settings app sends the agent a registered window message to reload the config; while the shortcut box is recording, it sends Suspend and then Resume, so the agent doesn't swallow the key being recorded. These messages can only reload, suspend or resume; they can never run an action. The agent writes `status.json` (which hotkeys registered, which failed and why) for the settings app to show.
+- **How they talk:** after saving, the settings app sends the agent a registered window message to reload the config; while the shortcut box is recording, it sends Suspend and then Resume, so the agent doesn't swallow the key being recorded. These messages can only reload, suspend or resume; they can never run an action. The agent writes `status.json` (which hotkeys registered, which failed and why) for the settings app to show. The settings app doesn't poll: Windows tells it when `status.json` is written (a `FileSystemWatcher` on the settings folder) and when the agent's process ends, by quitting or crashing. It also checks when its window is activated.
 
 | Part | Choice | Why |
 | --- | --- | --- |
@@ -128,13 +128,13 @@ The app should feel calm and modern, in the Windows 11 style: a Mica window with
 - A card whose shortcut couldn't be registered or whose target is missing shows a small warning icon and the reason on the card.
 - Empty state: "No keys yet", one line on how it works, **Add key**, and a link "Set up your macropad in Custom Drive" (opens the default browser; the app itself still makes no connection).
 
-**Add / edit key** (a `ContentDialog` that fills the window below the title bar, up to 756 px tall, so it never covers the window's buttons; the fields scroll inside it)
+**Add / edit key** (a `ContentDialog` as tall as its fields, below the title bar so it never covers the window's buttons; it fits without scrolling at the default window size, and in a smaller window or with More options open the fields scroll while the footer stays put)
 
 1. **Shortcut:** a box that says "Press the key on your macropad". It records the next combination pressed while it has focus and shows it as key caps, with a clear button. Inline warnings for conflicts with other bindings or common Windows shortcuts.
-2. **Action:** radio buttons for App, File or folder, Website, Command. The fields below change with the choice (picker button, path or URL box, arguments). An app from the Start menu shows as its icon and name, with **Change** to pick another, instead of its `shell:AppsFolder` id; an `.exe` or `.lnk` stays an editable path.
+2. **Action:** one segmented choice of App, File or folder, Website, Command (radio buttons drawn as segments; Tab stops on the chosen one and the arrow keys change it). The fields below change with the choice (path, URL or program box, picker button). An app is always a tile with its icon and name: "Choose an app" at first, then **Change**. The tile opens a menu with **Installed apps** and **Browse for a file…**. An app from the Start menu shows only the tile, not its `shell:AppsFolder` id; an `.exe` or `.lnk` also shows its path below the tile, to check or edit.
 3. **Name:** optional; defaults to the target's name.
-4. **More options** (`Expander`, closed by default): start folder, run as administrator, hide window (Command), if already open (App).
-5. **Test** button runs the action once, then **Save** and **Cancel**.
+4. **More options** (App and Command; an `Expander`, closed unless one of its options is already set): arguments, start folder, run as administrator, hide window (Command), if already open (App).
+5. A footer with **Test** on the left, which runs the action once and shows the result beside it, and **Save** and **Cancel** on the right. Enter saves, except while the shortcut box is recording; Escape cancels.
 
 **Settings page**
 
