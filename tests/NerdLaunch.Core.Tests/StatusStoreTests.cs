@@ -88,4 +88,22 @@ public sealed class StatusStoreTests : IDisposable
 
         Assert.Null(store.Load());
     }
+
+    // The settings app reads as soon as it hears of a write, so a read can
+    // still be going on when the agent writes again.
+    [Fact]
+    public async Task Save_WhileTheFileIsBeingRead_WaitsAndReplacesIt()
+    {
+        var store = new StatusStore(_folder);
+        store.Save(new AgentStatus());
+
+        var reader = new FileStream(store.StatusPath, FileMode.Open, FileAccess.Read, FileShare.Read);
+        var save = Task.Run(() => store.Save(new AgentStatus { Suspended = true }), TestContext.Current.CancellationToken);
+        await Task.Delay(50, TestContext.Current.CancellationToken);
+        await reader.DisposeAsync();
+        await save;
+
+        Assert.True(store.Load()?.Suspended);
+        Assert.False(File.Exists(store.StatusPath + ".tmp"));
+    }
 }
