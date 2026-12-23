@@ -8,7 +8,7 @@ Only the key combinations you set up. NerdLaunch uses Windows' `RegisterHotKey`,
 
 ## What it stores
 
-Everything stays in your Windows user profile:
+Everything stays in your Windows user profile, or for a portable copy, in its own folder (below):
 
 | What | Where |
 | --- | --- |
@@ -17,6 +17,8 @@ Everything stays in your Windows user profile:
 | A settings file that couldn't be read, kept rather than overwritten | `%APPDATA%\NerdyNest\NerdLaunch\config.json.invalid-<date>` |
 | A troubleshooting log, only if you turn on "Write a troubleshooting log" | `%APPDATA%\NerdyNest\NerdLaunch\troubleshooting.log` |
 | "Start with Windows", only if you turn it on | The `NerdLaunch` value under `HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Run` |
+
+A portable copy (from the portable zip, which has a `portable.txt` file) keeps all of these files in a `Data` folder next to the programs instead, and never reads or writes the `%APPDATA%` folder. The one thing it can store outside its own folder is the "Start with Windows" value, which holds the folder's location, and only if you turn that on.
 
 It stores only what you type into the app: shortcuts, names, and what each key opens. Nothing about you, your PC or your other apps.
 
@@ -29,3 +31,5 @@ The settings window has links (Custom Drive, the source code on GitHub). They op
 ## Removing it
 
 Uninstalling removes the app and the "Start with Windows" value, and asks whether to delete the settings folder too. You can also delete `%APPDATA%\NerdyNest\NerdLaunch` yourself at any time.
+
+To remove a portable copy, turn off "Start with Windows" if you turned it on, quit NerdLaunch, and delete its folder.

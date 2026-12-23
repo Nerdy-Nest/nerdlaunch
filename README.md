@@ -9,7 +9,7 @@ Turn any keyboard or macropad into a launcher. Press a key combination and NerdL
 ## Install
 
 1. Download the installer from [Releases](https://github.com/Nerdy-Nest/nerdlaunch/releases): `Setup-x64` for most PCs, `Setup-arm64` for Windows on Arm.
-2. Run it. It installs just for you, so it never asks for administrator rights.
+2. Run it and choose **Install**, then **Finish**. It installs just for you, so it never asks for administrator rights.
 3. NerdLaunch starts in the notification area (by the clock). Click its icon to open the settings.
 
 Needs Windows 10 (22H2) or Windows 11.
@@ -20,7 +20,7 @@ Needs Windows 10 (22H2) or Windows 11.
 Get-FileHash .\NerdLaunch-1.0.0-Setup-x64.exe -Algorithm SHA256
 ```
 
-Prefer not to install? The portable zip runs from any folder; start `NerdLaunch.exe`.
+Prefer not to install? Extract the whole **portable** zip to any folder you can change files in and start `NerdLaunch.exe`. It keeps your keys and settings in a `Data` folder next to it, so you can move the folder or carry it on a USB stick. To update it, quit NerdLaunch and extract the new zip over the old one; `Data` stays. To remove it, turn off **Start with Windows** if you used it, quit, and delete the folder.
 
 ## Set up a key
 
@@ -48,7 +48,8 @@ NerdLaunch never talks to the macropad itself, so it works with any keyboard, ma
 - If another app already uses a combination, the key shows "In use by another app"; your other keys keep working.
 - **Import keys** shows everything a shared file would run, in full, before anything is saved, and imported keys arrive turned off.
 - Run as administrator always asks through the normal Windows prompt. NerdLaunch itself never runs as administrator.
-- Your keys are in one readable file, `%APPDATA%\NerdyNest\NerdLaunch\config.json`. Settings has **Export keys** for backups.
+- Your keys are in one readable file, `%APPDATA%\NerdyNest\NerdLaunch\config.json` (in a portable copy, `Data\config.json` next to the programs). Settings has **Export keys** for backups.
+- An installed and a portable copy, or two portable ones, keep separate keys and don't affect each other's settings. If both run and use the same combination, the one that started first gets it and the other shows "In use by another app". Only one of them can start with Windows: the last one you turned it on in.
 - There is no log file unless you turn on **Write a troubleshooting log** in Settings. It goes in the same folder as `troubleshooting.log`, holds only the kind of action and the error code (never paths, arguments, web addresses or names), and stays under 1 MB.
 
 ![Settings](docs/screenshots/settings.png)

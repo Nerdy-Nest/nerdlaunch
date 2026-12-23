@@ -22,7 +22,7 @@ Thanks for helping. NerdLaunch is meant to stay small enough that someone who kn
 | `src/NerdLaunch.Agent` | The tray agent (`NerdLaunch.exe`). |
 | `src/NerdLaunch.Settings` | The WinUI 3 settings window. |
 | `tests/NerdLaunch.Core.Tests` | xUnit tests for Core. |
-| `installer` | The Inno Setup script. |
+| `installer` | The Inno Setup script, and the `portable.txt` that makes the portable zip portable. |
 | `docs/BRIEF.md` | The original design brief. |
 
 ## Building
@@ -36,6 +36,8 @@ dotnet test --project tests/NerdLaunch.Core.Tests
 ./scripts/publish.ps1 -Rid win-x64      # agent + settings in artifacts/publish/win-x64
 ./scripts/package.ps1 -Rid win-x64      # installer + portable zip in artifacts/release (needs Inno Setup)
 ```
+
+The programs in `artifacts/publish` use your real settings in `%APPDATA%`. To try something without touching them, extract the portable zip and run that copy.
 
 Set `DOTNET_CLI_TELEMETRY_OPTOUT=1` and `TESTINGPLATFORM_TELEMETRY_OPTOUT=1` to keep the build tools from sending usage data.
 

@@ -141,7 +141,7 @@ The app should feel calm and modern, in the Windows 11 style: a Mica window with
 - Settings are grouped into cards, one row per setting (icon, title, description, control on the right) with a hairline between rows.
 - **General:** Start with Windows (toggle) · Notify me when an action fails (toggle) · App theme: Use system setting / Light / Dark · Write a troubleshooting log (toggle).
 - **Backup:** Export keys… · Import keys… · Open settings folder.
-- **About** card: version, MIT licence, link to the GitHub repo, and the line "This app never connects to the internet. Your keys and settings stay on this PC."
+- **About** card: version, MIT licence, link to the GitHub repo, where the keys and settings are if this is a portable copy, and the line "This app never connects to the internet. Your keys and settings stay on this PC."
 
 **Tray**
 
@@ -156,6 +156,12 @@ The app should feel calm and modern, in the Windows 11 style: a Mica window with
 ## Config file
 
 All settings live in one readable JSON file at `%APPDATA%\NerdyNest\NerdLaunch\config.json`; the future Mac app will use the same schema, so key and action names must stay platform-neutral.
+
+**Portable mode:** the portable zip has a `portable.txt` file next to the programs; the installer never does. When it is there, both programs keep everything they write (`config.json`, its backup, `status.json`, the troubleshooting log) in a `Data` folder next to them, and never read or write the `%APPDATA%` folder. Nothing is copied between the two; Export and Import do that.
+
+- If the `Data` folder can't be written to, the agent says so when it starts and the Keys page says so for as long as the window is open.
+- Each portable folder has its own agent and settings window, separate from an installed copy's. If two copies want the same combination, the first to start gets it and the other shows "In use by another app".
+- "Start with Windows" is one Run value for whichever copy last turned it on. The switch is on only if the value starts this copy, so it shows off after the folder moves.
 
 ```json
 {
@@ -256,7 +262,7 @@ nerdlaunch/
 - **PRIVACY.md:** one page: what is stored, where, and that nothing is sent anywhere.
 - **CI (`build.yml`, every push and PR):** restore, build Release x64 and ARM64, run tests, and a "no network" check that fails if source or dependencies reference `System.Net.Http`, `System.Net.Sockets`, `WebView2` or `HttpClient`, or if the publish folder contains a `System.Net.*` assembly or WebView2 file.
 - **Releases (`release.yml`, on a `v*` tag):** build x64 and ARM64, produce `Setup-x64.exe`, `Setup-arm64.exe` and portable zips, publish SHA-256 checksums in the release notes, and attach build provenance (GitHub artifact attestations).
-- **Installer:** per-user install to `%LOCALAPPDATA%\Programs\`, Start menu shortcut, no admin prompt. Uninstall removes the app and its Run key, and asks before deleting the settings folder.
+- **Installer:** per-user install to `%LOCALAPPDATA%\Programs\`, Start menu shortcut, no admin prompt. Two pages: Install, then Finish. Uninstall removes the app and its Run key, and asks before deleting the settings folder.
 - **Code signing:** not in v1. Unsigned builds will show a SmartScreen warning; the README explains "More info → Run anyway" and the checksums. Add an Authenticode certificate (or Azure Trusted Signing) later if it's sold to non-technical buyers.
 
 ## Milestones and acceptance
@@ -267,7 +273,7 @@ Build in five steps, each ending in something that runs, so problems show up ear
 2. **Core:** config model, load/save with backup and invalid-file handling, validation, shortcut parsing and formatting, conflict checks, with unit tests.
 3. **Agent:** message-only window, register/unregister, the four action types, "switch to it", Pause all, error notifications, `status.json`, Reload / Suspend / Resume messages. Measure idle memory here and keep it under 10 MB.
 4. **Settings app:** Keys page cards, Add/Edit dialog with shortcut recording and Test, Settings page, empty state, import review screen, accessibility pass.
-5. **Ship:** installer and portable zip, release workflow with checksums, README, PRIVACY.md, SECURITY.md, screenshots, v1.0.0 tag.
+5. **Ship:** installer and portable zip (see Portable mode), release workflow with checksums, README, PRIVACY.md, SECURITY.md, screenshots, v1.0.0 tag.
 
 **Done when**
 
