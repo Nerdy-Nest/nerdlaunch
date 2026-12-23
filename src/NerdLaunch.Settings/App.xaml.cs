@@ -1,3 +1,4 @@
+using Microsoft.UI.Dispatching;
 using Microsoft.UI.Xaml;
 using NerdLaunch.Settings.Services;
 using NerdLaunch.Settings.ViewModels;
@@ -22,9 +23,14 @@ public partial class App : Application
     /// </summary>
     internal static KeysViewModel Keys { get; private set; } = null!;
 
+    /// <summary>Tells <see cref="Keys"/> when the agent starts, stops or changes. The window disposes it when it closes.</summary>
+    internal static AgentWatcher AgentWatcher { get; private set; } = null!;
+
     protected override void OnLaunched(LaunchActivatedEventArgs args)
     {
         Keys = new KeysViewModel(Config);
+        AgentWatcher = new AgentWatcher(DispatcherQueue.GetForCurrentThread());
+        AgentWatcher.Changed += (_, _) => Keys.RefreshStatus();
         Window = new MainWindow();
         Window.Activate();
     }

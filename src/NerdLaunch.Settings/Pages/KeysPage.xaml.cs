@@ -53,7 +53,14 @@ public sealed partial class KeysPage : Page
     private void OnPauseClick(object sender, RoutedEventArgs e) =>
         ViewModel.SetPaused(((ToggleButton)sender).IsChecked == true);
 
-    private void OnStartAgentClick(object sender, RoutedEventArgs e) => ConfigService.StartAgent();
+    // The agent writes status.json when it starts, which updates the window. Look
+    // once more a little later, in case it couldn't write the file.
+    private async void OnStartAgentClick(object sender, RoutedEventArgs e)
+    {
+        ConfigService.StartAgent();
+        await Task.Delay(TimeSpan.FromSeconds(2));
+        App.AgentWatcher.Check();
+    }
 
     private async Task EditAsync(BindingCardViewModel? card)
     {

@@ -1,4 +1,3 @@
-using Microsoft.UI.Dispatching;
 using Microsoft.UI.Windowing;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
@@ -26,7 +25,6 @@ public sealed partial class MainWindow : Window
     // Made here rather than cast from AppWindow.Presenter: under Native AOT that
     // cast fails, and the minimum size and remembered place silently stop working.
     private readonly OverlappedPresenter _presenter = OverlappedPresenter.Create();
-    private readonly DispatcherQueueTimer _statusTimer;
     private bool? _isCompact;
 
     public MainWindow()
@@ -53,12 +51,7 @@ public sealed partial class MainWindow : Window
         ApplyTheme(App.Config.Config.Settings.Theme);
         AppWindow.Closing += OnClosing;
 
-        // status.json changes when the agent registers hotkeys or an action
-        // fails, and the sidebar shows whether the agent is running on every page.
-        _statusTimer = DispatcherQueue.CreateTimer();
-        _statusTimer.Interval = TimeSpan.FromSeconds(2);
-        _statusTimer.Tick += (_, _) => Keys.RefreshStatus();
-        _statusTimer.Start();
+        Activated += OnActivated;
 
         NavList.SelectedItem = KeysItem;
     }
@@ -115,9 +108,22 @@ public sealed partial class MainWindow : Window
         }
     }
 
+    /// <summary>
+    /// Checks on the agent when the window first opens, and on coming back to
+    /// it, in case the watcher missed a change.
+    /// </summary>
+    private void OnActivated(object sender, WindowActivatedEventArgs args)
+    {
+        if (args.WindowActivationState != WindowActivationState.Deactivated)
+        {
+            App.AgentWatcher.Check();
+        }
+    }
+
     private void OnClosing(AppWindow sender, AppWindowClosingEventArgs args)
     {
-        _statusTimer.Stop();
+        Activated -= OnActivated;
+        App.AgentWatcher.Dispose();
 
         // Remember the normal size, not a minimised or maximised one.
         if (_presenter.State == OverlappedPresenterState.Restored)

@@ -102,11 +102,13 @@ internal sealed partial class KeysViewModel : ObservableObject
     public IReadOnlyList<KeyBinding> Bindings => _config.Config.Bindings;
 
     /// <summary>
-    /// Re-reads status.json and checks the agent is running. Called on a timer.
+    /// Re-reads status.json and checks the agent is running. Called when
+    /// <see cref="AgentWatcher"/> says either may have changed.
     /// </summary>
     public void RefreshStatus()
     {
-        var status = _config.ReadStatus();
+        // If it can't be read right now it is being replaced, which brings another call.
+        var status = _config.ReadStatus() ?? _status;
         var running = ConfigService.IsAgentRunning;
         if (running != _agentRunning || status?.UpdatedAt != _status?.UpdatedAt)
         {

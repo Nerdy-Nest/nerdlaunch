@@ -36,6 +36,21 @@ public static class AgentMessages
     public static bool IsAgentRunning() => FindAgentWindow() != 0;
 
     /// <summary>
+    /// The agent's process id, or 0 if it isn't running.
+    /// </summary>
+    public static unsafe int GetAgentProcessId()
+    {
+        uint processId = 0;
+        var window = FindAgentWindow();
+        if (window != 0)
+        {
+            _ = GetWindowThreadProcessId(window, &processId);
+        }
+
+        return (int)processId;
+    }
+
+    /// <summary>
     /// Posts <paramref name="command"/> to the agent. Returns false if the agent isn't running.
     /// </summary>
     public static bool Send(AgentCommand command)
