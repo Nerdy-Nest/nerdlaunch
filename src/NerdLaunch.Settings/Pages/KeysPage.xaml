@@ -19,7 +19,6 @@
 
     <!-- At a glance: how many keys work, are turned off, or need a look -->
     <Border
-        Margin="0,8,0,0"
         Padding="0"
         Style="{StaticResource CardStyle}"
         Visibility="{x:Bind ViewModel.HasCards, Mode=OneWay}">
@@ -33,20 +32,23 @@
         </Grid.ColumnDefinitions>
         <Grid.Resources>
           <Style x:Key="SummaryItemStyle" TargetType="StackPanel">
-            <Setter Property="Padding" Value="20,14" />
-            <Setter Property="Spacing" Value="2" />
+            <Setter Property="Padding" Value="16,12" />
+            <Setter Property="Spacing" Value="4" />
           </Style>
-          <Style x:Key="SummaryNumberStyle" TargetType="TextBlock" BasedOn="{StaticResource TitleTextBlockStyle}" />
+          <Style x:Key="SummaryNumberStyle" TargetType="TextBlock" BasedOn="{StaticResource TitleTextBlockStyle}">
+            <Setter Property="FontSize" Value="24" />
+            <Setter Property="LineHeight" Value="32" />
+          </Style>
           <Style x:Key="SummaryDividerStyle" TargetType="Rectangle">
             <Setter Property="Width" Value="1" />
-            <Setter Property="Margin" Value="0,16" />
+            <Setter Property="Margin" Value="0,12" />
             <Setter Property="Fill" Value="{ThemeResource DividerStrokeColorDefaultBrush}" />
           </Style>
         </Grid.Resources>
 
         <StackPanel Style="{StaticResource SummaryItemStyle}">
           <StackPanel Orientation="Horizontal" Spacing="8">
-            <FontIcon FontSize="14" Glyph="&#xE73E;" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+            <FontIcon FontSize="16" Glyph="&#xE73E;" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
             <TextBlock x:Uid="KeysSummary_Active" Style="{StaticResource CardDescriptionStyle}" />
           </StackPanel>
           <TextBlock Text="{x:Bind ViewModel.ActiveCount, Mode=OneWay}" Style="{StaticResource SummaryNumberStyle}" />
@@ -56,7 +58,7 @@
 
         <StackPanel Grid.Column="2" Style="{StaticResource SummaryItemStyle}">
           <StackPanel Orientation="Horizontal" Spacing="8">
-            <FontIcon FontSize="14" Glyph="&#xE7E8;" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+            <FontIcon FontSize="16" Glyph="&#xE7E8;" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
             <TextBlock x:Uid="KeysSummary_Off" Style="{StaticResource CardDescriptionStyle}" />
           </StackPanel>
           <TextBlock Text="{x:Bind ViewModel.OffCount, Mode=OneWay}" Style="{StaticResource SummaryNumberStyle}" />
@@ -67,8 +69,8 @@
         <StackPanel Grid.Column="4" Style="{StaticResource SummaryItemStyle}">
           <StackPanel Orientation="Horizontal" Spacing="8">
             <Grid>
-              <FontIcon FontSize="14" Glyph="&#xE7BA;" Foreground="{ThemeResource TextFillColorSecondaryBrush}" Visibility="{x:Bind ViewModel.HasNoProblems, Mode=OneWay}" />
-              <FontIcon FontSize="14" Glyph="&#xE7BA;" Foreground="{ThemeResource SystemFillColorCautionBrush}" Visibility="{x:Bind ViewModel.HasProblems, Mode=OneWay}" />
+              <FontIcon FontSize="16" Glyph="&#xE7BA;" Foreground="{ThemeResource TextFillColorSecondaryBrush}" Visibility="{x:Bind ViewModel.HasNoProblems, Mode=OneWay}" />
+              <FontIcon FontSize="16" Glyph="&#xE7BA;" Foreground="{ThemeResource SystemFillColorCautionBrush}" Visibility="{x:Bind ViewModel.HasProblems, Mode=OneWay}" />
             </Grid>
             <TextBlock x:Uid="KeysSummary_Problems" Style="{StaticResource CardDescriptionStyle}" />
           </StackPanel>
@@ -78,10 +80,11 @@
     </Border>
 
     <!-- Things to know -->
-    <StackPanel Grid.Row="1" Spacing="8">
+    <StackPanel Grid.Row="1">
       <InfoBar
           x:Uid="KeysPage_AgentInfoBar"
           Margin="0,12,0,0"
+          CornerRadius="{StaticResource CardCornerRadius}"
           IsOpen="{x:Bind ViewModel.IsAgentMissing, Mode=OneWay}"
           Visibility="{x:Bind ViewModel.IsAgentMissing, Mode=OneWay}"
           IsClosable="False"
@@ -93,6 +96,7 @@
       <InfoBar
           x:Uid="KeysPage_ReadOnlyInfoBar"
           Margin="0,12,0,0"
+          CornerRadius="{StaticResource CardCornerRadius}"
           IsOpen="{x:Bind ViewModel.IsNewerVersion, Mode=OneWay}"
           Visibility="{x:Bind ViewModel.IsNewerVersion, Mode=OneWay}"
           IsClosable="False"
@@ -100,6 +104,7 @@
       <InfoBar
           x:Uid="KeysPage_UnreadableInfoBar"
           Margin="0,12,0,0"
+          CornerRadius="{StaticResource CardCornerRadius}"
           IsOpen="{x:Bind ViewModel.IsUnreadable, Mode=OneWay}"
           Visibility="{x:Bind ViewModel.IsUnreadable, Mode=OneWay}"
           IsClosable="False"
@@ -107,6 +112,7 @@
       <InfoBar
           x:Name="InvalidFileInfoBar"
           Margin="0,12,0,0"
+          CornerRadius="{StaticResource CardCornerRadius}"
           IsOpen="{x:Bind ViewModel.HasInvalidFile, Mode=OneWay}"
           Visibility="{x:Bind ViewModel.HasInvalidFile, Mode=OneWay}"
           Message="{x:Bind ViewModel.InvalidFileMessage, Mode=OneWay}"
@@ -114,6 +120,7 @@
       <InfoBar
           x:Name="SaveFailedInfoBar"
           Margin="0,12,0,0"
+          CornerRadius="{StaticResource CardCornerRadius}"
           IsOpen="{x:Bind ViewModel.SaveFailed, Mode=OneWay}"
           Visibility="{x:Bind ViewModel.SaveFailed, Mode=OneWay}"
           Severity="Error" />
@@ -122,7 +129,7 @@
     <!-- Commands -->
     <StackPanel
         Grid.Row="2"
-        Margin="0,24,0,12"
+        Margin="0,12"
         Orientation="Horizontal"
         Spacing="8"
         Visibility="{x:Bind ViewModel.HasCards, Mode=OneWay}">
@@ -133,7 +140,7 @@
           AutomationProperties.Name="{x:Bind AddKeyText.Text}"
           Click="OnAddClick">
         <StackPanel Orientation="Horizontal" Spacing="8">
-          <FontIcon FontSize="14" Glyph="&#xE710;" />
+          <FontIcon FontSize="16" Glyph="&#xE710;" />
           <TextBlock x:Name="AddKeyText" x:Uid="KeysPage_AddKey" />
         </StackPanel>
       </Button>
@@ -143,30 +150,25 @@
           AutomationProperties.Name="{x:Bind PauseAllText.Text}"
           Click="OnPauseClick">
         <StackPanel Orientation="Horizontal" Spacing="8">
-          <FontIcon FontSize="14" Glyph="&#xE769;" />
+          <FontIcon FontSize="16" Glyph="&#xE769;" />
           <TextBlock x:Name="PauseAllText" x:Uid="KeysPage_PauseAll" />
         </StackPanel>
       </ToggleButton>
     </StackPanel>
 
-    <!-- The keys. The negative margin lets the scroll bar sit in the page
-         padding, and makes up for the 4 px each item's rounded background is
-         drawn inside its container, so the cards line up with the summary. -->
+    <!-- The keys. The negative margin puts the scroll bar in the page padding,
+         beside the cards rather than on them. -->
     <ListView
         x:Name="KeysList"
         Grid.Row="3"
-        Margin="-20,0,-20,0"
-        Padding="16,0,16,24"
+        Margin="0,0,-12,0"
+        Padding="0,0,12,4"
         SelectionMode="None"
         IsItemClickEnabled="True"
         ItemClick="OnCardClick"
         ItemsSource="{x:Bind ViewModel.Cards}"
         ItemContainerStyle="{StaticResource KeyCardItemStyle}"
         Visibility="{x:Bind ViewModel.HasCards, Mode=OneWay}">
-      <ListView.Resources>
-        <!-- The item's own corner radius comes from this resource, not its CornerRadius. -->
-        <StaticResource x:Key="ListViewItemCornerRadius" ResourceKey="CardCornerRadius" />
-      </ListView.Resources>
       <ListView.ItemTemplate>
         <DataTemplate x:DataType="vm:BindingCardViewModel">
           <Grid ColumnSpacing="16" AutomationProperties.Name="{x:Bind Name, Mode=OneWay}">
@@ -185,13 +187,17 @@
               </Grid>
             </Border>
 
-            <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2">
-              <TextBlock Text="{x:Bind Name, Mode=OneWay}" Style="{StaticResource BodyStrongTextBlockStyle}" TextTrimming="CharacterEllipsis" />
+            <StackPanel Grid.Column="1" VerticalAlignment="Center">
+              <TextBlock Text="{x:Bind Name, Mode=OneWay}" Style="{StaticResource BodyStrongTextBlockStyle}" MaxLines="2" TextTrimming="CharacterEllipsis" />
               <TextBlock Text="{x:Bind Summary, Mode=OneWay}" Style="{StaticResource CardDescriptionStyle}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" />
-              <StackPanel Margin="0,2,0,0" Orientation="Horizontal" Spacing="6" Visibility="{x:Bind HasWarning, Mode=OneWay}">
-                <FontIcon FontSize="12" Glyph="&#xE7BA;" Foreground="{ThemeResource SystemFillColorCautionBrush}" />
-                <TextBlock Text="{x:Bind Warning, Mode=OneWay}" Style="{StaticResource CaptionTextBlockStyle}" TextWrapping="Wrap" />
-              </StackPanel>
+              <Grid Margin="0,4,0,0" ColumnSpacing="8" Visibility="{x:Bind HasWarning, Mode=OneWay}">
+                <Grid.ColumnDefinitions>
+                  <ColumnDefinition Width="Auto" />
+                  <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <FontIcon Margin="0,2,0,0" VerticalAlignment="Top" FontSize="12" Glyph="&#xE7BA;" Foreground="{ThemeResource SystemFillColorCautionBrush}" />
+                <TextBlock Grid.Column="1" Text="{x:Bind Warning, Mode=OneWay}" Style="{StaticResource CaptionTextBlockStyle}" TextWrapping="Wrap" />
+              </Grid>
             </StackPanel>
 
             <ItemsControl
@@ -205,11 +211,7 @@
 
             <ToggleSwitch
                 Grid.Column="3"
-                MinWidth="0"
-                Margin="8,0,0,0"
-                VerticalAlignment="Center"
-                OnContent=""
-                OffContent=""
+                Style="{StaticResource PlainSwitchStyle}"
                 IsOn="{x:Bind IsEnabled, Mode=TwoWay}"
                 IsEnabled="{x:Bind CanEdit, Mode=OneWay}"
                 AutomationProperties.Name="{x:Bind EnableSwitchName, Mode=OneWay}" />
@@ -300,7 +302,7 @@
           AutomationProperties.Name="{x:Bind EmptyAddKeyText.Text}"
           Click="OnAddClick">
         <StackPanel Orientation="Horizontal" Spacing="8">
-          <FontIcon FontSize="14" Glyph="&#xE710;" />
+          <FontIcon FontSize="16" Glyph="&#xE710;" />
           <TextBlock x:Name="EmptyAddKeyText" x:Uid="Empty_AddKey" />
         </StackPanel>
       </Button>

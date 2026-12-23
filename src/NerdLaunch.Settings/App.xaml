@@ -8,10 +8,19 @@
         <XamlControlsResources xmlns="using:Microsoft.UI.Xaml.Controls" />
       </ResourceDictionary.MergedDictionaries>
 
-      <!-- Content on both pages starts this far from the edges, and the page title lines up with it. -->
-      <Thickness x:Key="PagePadding">32,0,32,0</Thickness>
+      <!-- Spacing everywhere is 4, 8, 12, 16 or 24. Cards start 12 px from the
+           panel's edges, lined up with the page title. -->
+      <Thickness x:Key="PagePadding">12,4,12,0</Thickness>
       <x:Double x:Key="PageMaxWidth">1000</x:Double>
       <CornerRadius x:Key="CardCornerRadius">8</CornerRadius>
+
+      <!-- The page title, and the app's name beside it. -->
+      <Style x:Key="PageTitleStyle" TargetType="TextBlock" BasedOn="{StaticResource BodyStrongTextBlockStyle}">
+        <Setter Property="FontSize" Value="16" />
+        <Setter Property="LineHeight" Value="24" />
+        <Setter Property="TextWrapping" Value="NoWrap" />
+        <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+      </Style>
 
       <!-- A shortcut drawn as key caps, like Windows' own shortcut hints: [Ctrl] [Alt] [F13].
            {Binding}, because x:Bind isn't supported in App.xaml's resources. -->
@@ -34,9 +43,9 @@
         <StackPanel Orientation="Horizontal" Spacing="4" />
       </ItemsPanelTemplate>
 
-      <!-- A white card on the grey content layer: hairline stroke, 8 px corners. -->
+      <!-- A card on the page panel: hairline stroke, 8 px corners. -->
       <Style x:Key="CardStyle" TargetType="Border">
-        <Setter Property="Padding" Value="20,16" />
+        <Setter Property="Padding" Value="16" />
         <Setter Property="CornerRadius" Value="{StaticResource CardCornerRadius}" />
         <Setter Property="BorderThickness" Value="1" />
         <Setter Property="BorderBrush" Value="{ThemeResource CardStrokeColorDefaultBrush}" />
@@ -45,19 +54,19 @@
 
       <!-- The semi-bold title at the top of a card ("General", "Backup"). -->
       <Style x:Key="CardTitleStyle" TargetType="TextBlock" BasedOn="{StaticResource BodyStrongTextBlockStyle}">
-        <Setter Property="Margin" Value="20,16,20,4" />
+        <Setter Property="Margin" Value="16,12,16,4" />
         <Setter Property="AutomationProperties.HeadingLevel" Value="Level2" />
       </Style>
 
       <!-- One setting inside a card: icon, title and description, then its control on the right. -->
       <Style x:Key="SettingRowStyle" TargetType="Grid">
         <Setter Property="MinHeight" Value="64" />
-        <Setter Property="Padding" Value="20,12" />
+        <Setter Property="Padding" Value="16,12" />
         <Setter Property="ColumnSpacing" Value="16" />
       </Style>
 
       <Style x:Key="SettingIconStyle" TargetType="FontIcon">
-        <Setter Property="FontSize" Value="18" />
+        <Setter Property="FontSize" Value="20" />
         <Setter Property="VerticalAlignment" Value="Center" />
         <Setter Property="Foreground" Value="{ThemeResource TextFillColorSecondaryBrush}" />
       </Style>
@@ -65,7 +74,7 @@
       <!-- The line between two settings in the same card. -->
       <Style x:Key="CardDividerStyle" TargetType="Rectangle">
         <Setter Property="Height" Value="1" />
-        <Setter Property="Margin" Value="20,0" />
+        <Setter Property="Margin" Value="16,0" />
         <Setter Property="Fill" Value="{ThemeResource DividerStrokeColorDefaultBrush}" />
       </Style>
 
@@ -74,16 +83,61 @@
         <Setter Property="TextWrapping" Value="Wrap" />
       </Style>
 
-      <!-- The Keys list: each item is a card. -->
-      <Style x:Key="KeyCardItemStyle" TargetType="ListViewItem" BasedOn="{StaticResource DefaultListViewItemStyle}">
-        <Setter Property="Margin" Value="0,0,0,4" />
-        <Setter Property="Padding" Value="16,14,12,14" />
-        <Setter Property="MinHeight" Value="72" />
+      <!-- A switch without On/Off text. The control keeps 12 px free for that
+           text; the negative margin takes it back so switches line up with buttons. -->
+      <Style x:Key="PlainSwitchStyle" TargetType="ToggleSwitch" BasedOn="{StaticResource DefaultToggleSwitchStyle}">
+        <Setter Property="MinWidth" Value="0" />
+        <Setter Property="Margin" Value="0,0,-12,0" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="OnContent" Value="" />
+        <Setter Property="OffContent" Value="" />
+      </Style>
+
+      <!-- The Keys list: each item is a card. Its own template, because the
+           built-in one draws no stroke and insets the background. -->
+      <Style x:Key="KeyCardItemStyle" TargetType="ListViewItem">
+        <Setter Property="Margin" Value="0,0,0,8" />
+        <Setter Property="Padding" Value="16,12" />
+        <Setter Property="MinHeight" Value="64" />
+        <Setter Property="UseSystemFocusVisuals" Value="True" />
         <Setter Property="CornerRadius" Value="{StaticResource CardCornerRadius}" />
         <Setter Property="BorderThickness" Value="1" />
         <Setter Property="BorderBrush" Value="{ThemeResource CardStrokeColorDefaultBrush}" />
         <Setter Property="Background" Value="{ThemeResource CardBackgroundFillColorDefaultBrush}" />
         <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+        <Setter Property="Template">
+          <Setter.Value>
+            <ControlTemplate TargetType="ListViewItem">
+              <Grid
+                  Background="{TemplateBinding Background}"
+                  BorderBrush="{TemplateBinding BorderBrush}"
+                  BorderThickness="{TemplateBinding BorderThickness}"
+                  CornerRadius="{TemplateBinding CornerRadius}">
+                <VisualStateManager.VisualStateGroups>
+                  <VisualStateGroup x:Name="CommonStates">
+                    <VisualState x:Name="Normal" />
+                    <VisualState x:Name="PointerOver">
+                      <VisualState.Setters>
+                        <Setter Target="Hover.Background" Value="{ThemeResource SubtleFillColorTertiaryBrush}" />
+                      </VisualState.Setters>
+                    </VisualState>
+                    <VisualState x:Name="Pressed">
+                      <VisualState.Setters>
+                        <Setter Target="Hover.Background" Value="{ThemeResource SubtleFillColorSecondaryBrush}" />
+                      </VisualState.Setters>
+                    </VisualState>
+                  </VisualStateGroup>
+                </VisualStateManager.VisualStateGroups>
+                <Border x:Name="Hover" />
+                <ContentPresenter
+                    Margin="{TemplateBinding Padding}"
+                    HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                    VerticalAlignment="{TemplateBinding VerticalContentAlignment}" />
+              </Grid>
+            </ControlTemplate>
+          </Setter.Value>
+        </Setter>
       </Style>
 
       <!-- The square behind a key's icon, so app icons and glyphs line up. -->

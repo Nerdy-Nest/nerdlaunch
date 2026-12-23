@@ -12,7 +12,7 @@
         <ColumnDefinition Width="*" MaxWidth="{StaticResource PageMaxWidth}" />
       </Grid.ColumnDefinitions>
 
-      <StackPanel Margin="0,8,0,32" Spacing="16">
+      <StackPanel Margin="0,0,0,12" Spacing="12">
 
         <!-- General -->
         <Border Padding="0" Style="{StaticResource CardStyle}">
@@ -33,9 +33,7 @@
               <ToggleSwitch
                   x:Uid="Settings_StartWithWindowsSwitch"
                   Grid.Column="2"
-                  MinWidth="0"
-                  OnContent=""
-                  OffContent=""
+                  Style="{StaticResource PlainSwitchStyle}"
                   IsOn="{x:Bind ViewModel.StartWithWindows, Mode=TwoWay}" />
             </Grid>
 
@@ -55,9 +53,7 @@
               <ToggleSwitch
                   x:Uid="Settings_NotifyOnErrorSwitch"
                   Grid.Column="2"
-                  MinWidth="0"
-                  OnContent=""
-                  OffContent=""
+                  Style="{StaticResource PlainSwitchStyle}"
                   IsEnabled="{x:Bind ViewModel.CanEdit}"
                   IsOn="{x:Bind ViewModel.NotifyOnError, Mode=TwoWay}" />
             </Grid>
@@ -104,9 +100,7 @@
               <ToggleSwitch
                   x:Uid="Settings_TroubleshootingLogSwitch"
                   Grid.Column="2"
-                  MinWidth="0"
-                  OnContent=""
-                  OffContent=""
+                  Style="{StaticResource PlainSwitchStyle}"
                   IsEnabled="{x:Bind ViewModel.CanEdit}"
                   IsOn="{x:Bind ViewModel.TroubleshootingLog, Mode=TwoWay}" />
             </Grid>
