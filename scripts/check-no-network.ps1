@@ -10,10 +10,20 @@
 #    packages) may be a networking or telemetry package.
 #    The one exception is Microsoft.Web.WebView2: the WinUI package depends on it
 #    so that apps *can* host a WebView2 control. NerdLaunch never creates one,
-#    which check 1 enforces, and its files are left out of the publish folder.
+#    which check 1 enforces, and its files are left out of what ships (check 4).
 #    The test project isn't shipped and is left out of this check: xunit.v3
 #    depends on the test platform's telemetry extension. CI turns that off with
 #    TESTINGPLATFORM_TELEMETRY_OPTOUT.
+# 4. With -PublishFolder (publish.ps1 passes the folder it made), the files that
+#    ship must not include .NET's networking assemblies (System.Net.*), its QUIC
+#    library (msquic.dll) or WebView2. Both programs are Native AOT, so .NET's
+#    own assemblies are compiled into the two .exe files and none of them should
+#    be in the folder at all; if one shows up, something stopped being AOT.
+
+param(
+    [string] $PublishFolder
+)
+
 $ErrorActionPreference = 'Stop'
 
 $root = Split-Path $PSScriptRoot -Parent
@@ -28,7 +38,13 @@ $allowedPackages = @(
 $forbiddenPackage = '^(System\.Net\.|Microsoft\.Extensions\.Http|.*HttpClient|.*WebSocket|.*Telemetry|.*ApplicationInsights|.*Sentry|.*AppCenter)'
 $allowedIndirectPackages = @('Microsoft.Web.WebView2')
 
-# Names WebView2's files only to leave them out of the publish folder.
+# File names that must not be in the publish folder. map.html is the page
+# WinUI's MapControl loads into a WebView2.
+$forbiddenPublishFile = '^(System\.Net\..*|msquic\.dll|.*WebView2.*|map\.html)$'
+# Names here are let through check 4. Empty: nothing that matches is needed.
+$allowedPublishFiles = @()
+
+# Names WebView2's files only to leave them out of the publish folder; check 4 confirms they're gone.
 $webViewExclusion = (Get-Item (Join-Path $root 'src/NerdLaunch.Settings/LeaveOutWebBrowser.targets')).FullName
 
 $codeFolders = @('src', 'tests') | ForEach-Object { Join-Path $root $_ }
@@ -70,9 +86,25 @@ foreach ($assetFile in $assetFiles) {
     }
 }
 
+# 4. The files that ship
+if ($PublishFolder) {
+    if (-not (Test-Path (Join-Path $PublishFolder 'NerdLaunch.exe'))) {
+        $failures += "$PublishFolder isn't a publish folder (no NerdLaunch.exe in it)."
+    }
+    else {
+        $folder = (Resolve-Path $PublishFolder).Path
+        foreach ($file in Get-ChildItem $folder -Recurse -File) {
+            if ($file.Name -match $forbiddenPublishFile -and $allowedPublishFiles -notcontains $file.Name) {
+                $failures += "Networking or WebView2 file in the publish folder: $($file.FullName.Substring($folder.Length + 1))"
+            }
+        }
+    }
+}
+
 if ($failures.Count -gt 0) {
     $failures | Sort-Object -Unique | ForEach-Object { Write-Host "FAIL: $_" }
     exit 1
 }
 
 Write-Host 'No-network check passed.'
+exit 0

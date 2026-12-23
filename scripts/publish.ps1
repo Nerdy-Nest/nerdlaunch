@@ -1,5 +1,6 @@
-# Publishes the agent (Native AOT) and the settings app (self-contained) into
-# one folder, artifacts/publish/<rid>, which is the layout the installer ships.
+# Publishes the agent and the settings app, both Native AOT, into one folder,
+# artifacts/publish/<rid>, which is the layout the installer ships. Then checks
+# the agent's disk budget and that no networking or WebView2 files are in it.
 param(
     [ValidateSet('win-x64', 'win-arm64')]
     [string] $Rid = 'win-x64',
@@ -48,5 +49,9 @@ Write-Host ('NerdLaunch.exe is {0:N2} MB (budget {1:N0} MB)' -f ($agentBytes / 1
 if ($agentBytes -gt $agentMaxBytes) {
     Write-Error 'The agent is over its disk budget.'
 }
+
+# No networking assemblies or WebView2 files in what ships.
+& "$PSScriptRoot/check-no-network.ps1" -PublishFolder $out
+if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
 Write-Host "Published to $out"
