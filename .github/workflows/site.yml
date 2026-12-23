@@ -1,0 +1,72 @@
+name: Copy the website to the host
+
+# Copies site/ to https://nerdlaunch.nerdy-nest.com on Hostinger over SSH. Only ever started by hand
+# (Actions > this workflow > Run workflow), and only from main. A dry run lists what would change.
+#
+# It needs an environment called "website" (Settings > Environments), limited to the main branch, with:
+#   secret    SSH_PRIVATE_KEY   the deploy key (its public half is added in hPanel > SSH Access)
+#   variables SSH_HOST, SSH_PORT, SSH_USER, SSH_KNOWN_HOSTS
+#             SSH_PATH          the site's own folder, ending in domains/nerdlaunch.nerdy-nest.com/public_html
+on:
+  workflow_dispatch:
+    inputs:
+      live:
+        description: Copy to the live site (leave off for a dry run)
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: website
+
+jobs:
+  copy:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment: website
+    env:
+      HOST: ${{ vars.SSH_HOST }}
+      PORT: ${{ vars.SSH_PORT }}
+      LOGIN: ${{ vars.SSH_USER }}
+      DIR: ${{ vars.SSH_PATH }}
+      DRY: ${{ inputs.live && ' ' || '--dry-run' }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Set up the SSH key
+        env:
+          KEY: ${{ secrets.SSH_PRIVATE_KEY }}
+          KNOWN: ${{ vars.SSH_KNOWN_HOSTS }}
+        run: |
+          if [ -z "$HOST" ] || [ -z "$KEY" ]; then
+            echo "::error::The website environment isn't set up yet. See the top of .github/workflows/site.yml."
+            exit 1
+          fi
+          mkdir -p ~/.ssh && chmod 700 ~/.ssh
+          printf '%s\n' "$KEY" > ~/.ssh/deploy && chmod 600 ~/.ssh/deploy
+          printf '%s\n' "$KNOWN" > ~/.ssh/known_hosts
+
+      # The copy deletes files that aren't in site/, so make sure the folder is this site's own.
+      - name: Check the target folder
+        run: |
+          case "$DIR" in
+            */domains/nerdlaunch.nerdy-nest.com/public_html) ;;
+            *) echo "::error::SSH_PATH must end in domains/nerdlaunch.nerdy-nest.com/public_html"; exit 1 ;;
+          esac
+          ssh -p "$PORT" -i ~/.ssh/deploy -o StrictHostKeyChecking=yes "$LOGIN@$HOST" "test -d '$DIR' && ls -A '$DIR'"
+
+      - name: Copy
+        run: |
+          rsync -rlz --checksum --delete --exclude '.well-known/' --itemize-changes $DRY \
+            -e "ssh -p $PORT -i ~/.ssh/deploy -o StrictHostKeyChecking=yes" \
+            site/ "$LOGIN@$HOST:$DIR/"
+
+      - name: Check the live site
+        if: inputs.live
+        run: |
+          url=https://nerdlaunch.nerdy-nest.com
+          curl -fsS "$url/" | grep -q '<title>NerdLaunch'
+          curl -fsSI "$url/" | grep -qi '^content-security-policy:'
+          test "$(curl -s -o /dev/null -w '%{http_code}' "$url/no-such-page")" = 404
