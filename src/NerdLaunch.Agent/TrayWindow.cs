@@ -92,8 +92,24 @@ internal sealed unsafe class TrayWindow : IDisposable
     [UnmanagedCallersOnly]
     private static nint WndProc(nint hwnd, uint message, nint wParam, nint lParam)
     {
-        if (s_current is { } window && window.HandleMessage(message, wParam, lParam))
+        if (s_current is not { } window)
         {
+            return DefWindowProcW(hwnd, message, wParam, lParam);
+        }
+
+        // An exception can't pass back into Windows: under Native AOT it ends the
+        // agent, and every hotkey with it. Skip the one message instead.
+        try
+        {
+            if (window.HandleMessage(message, wParam, lParam))
+            {
+                return 0;
+            }
+        }
+        catch (Exception ex)
+        {
+            // The agent is null while the window is still being created.
+            window._agent?.OnUnexpectedError(ex);
             return 0;
         }
 
