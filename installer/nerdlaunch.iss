@@ -64,6 +64,41 @@ english.StartAgent=Start NerdLaunch
 english.OpenSettings=Open NerdLaunch settings
 english.DeleteSettings=Also delete your NerdLaunch keys and settings?%n%nThey are kept in %1.%n%nChoose No to keep them, for example if you will install NerdLaunch again.
 
+[InstallDelete]
+; 1.0.0 shipped the settings app with its own copy of the .NET runtime, and with
+; WebView2. Both programs are Native AOT now, so on an upgrade these files would
+; be left behind unused (System.Net.Http.dll among them). Removed before [Files]
+; copies the new ones.
+Type: files; Name: "{app}\System.dll"
+Type: files; Name: "{app}\System.*.dll"
+Type: files; Name: "{app}\Microsoft.CSharp.dll"
+Type: files; Name: "{app}\Microsoft.VisualBasic*.dll"
+Type: files; Name: "{app}\Microsoft.Win32.*.dll"
+Type: files; Name: "{app}\Microsoft.DiaSymReader.Native.*.dll"
+Type: files; Name: "{app}\mscor*.dll"
+Type: files; Name: "{app}\netstandard.dll"
+Type: files; Name: "{app}\WindowsBase.dll"
+Type: files; Name: "{app}\coreclr.dll"
+Type: files; Name: "{app}\clr*.dll"
+Type: files; Name: "{app}\hostfxr.dll"
+Type: files; Name: "{app}\hostpolicy.dll"
+Type: files; Name: "{app}\createdump.exe"
+Type: files; Name: "{app}\msquic.dll"
+Type: files; Name: "{app}\WinRT.Runtime.dll"
+Type: files; Name: "{app}\Microsoft.Windows.SDK.NET.dll"
+Type: files; Name: "{app}\Microsoft.WinUI.dll"
+Type: files; Name: "{app}\*.Projection.dll"
+Type: files; Name: "{app}\Microsoft.WindowsAppRuntime.Bootstrap.Net.dll"
+Type: files; Name: "{app}\CommunityToolkit.Mvvm.dll"
+Type: files; Name: "{app}\NerdLaunch.Core.dll"
+Type: files; Name: "{app}\NerdLaunch.Windows.dll"
+Type: files; Name: "{app}\NerdLaunch.Settings.dll"
+Type: files; Name: "{app}\NerdLaunch.Settings.deps.json"
+Type: files; Name: "{app}\NerdLaunch.Settings.runtimeconfig.json"
+Type: files; Name: "{app}\WebView2Loader.dll"
+Type: files; Name: "{app}\Microsoft.Web.WebView2.Core.dll"
+Type: files; Name: "{app}\Microsoft.UI.Xaml\Assets\map.html"
+
 [Files]
 Source: "{#SourceDir}\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
 
