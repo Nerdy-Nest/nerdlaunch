@@ -109,6 +109,46 @@ public sealed class ConfigStoreTests : IDisposable
     }
 
     [Fact]
+    public void Load_BrokenFileThatCannotBeMoved_IsUnreadableAndKept()
+    {
+        var store = new ConfigStore(_folder);
+        Directory.CreateDirectory(_folder);
+        File.WriteAllText(store.ConfigPath, "{ this is not json");
+
+        // Another program has it open for reading: it can be read, but not moved.
+        using (new FileStream(store.ConfigPath, FileMode.Open, FileAccess.Read, FileShare.Read))
+        {
+            var result = store.Load();
+
+            Assert.Equal(ConfigLoadStatus.Unreadable, result.Status);
+            Assert.True(result.IsReadOnly);
+            Assert.Null(result.InvalidFileMovedTo);
+            Assert.NotNull(result.ErrorMessage);
+            Assert.Empty(result.Config.Bindings);
+        }
+
+        Assert.Equal("{ this is not json", File.ReadAllText(store.ConfigPath));
+        Assert.Single(Directory.GetFiles(_folder));
+
+        // Once it is free, the next load moves it aside as usual.
+        Assert.Equal(ConfigLoadStatus.Invalid, store.Load().Status);
+    }
+
+    [Fact]
+    public void Load_BrokenFileMovedAsideByTheOtherProgram_IsNotFound()
+    {
+        var store = new ConfigStore(_folder, new MovesFileAwayTimeProvider(() => File.Delete(Path.Combine(_folder, AppInfo.ConfigFileName))));
+        Directory.CreateDirectory(_folder);
+        File.WriteAllText(store.ConfigPath, "{ this is not json");
+
+        var result = store.Load();
+
+        Assert.Equal(ConfigLoadStatus.NotFound, result.Status);
+        Assert.False(result.IsReadOnly);
+        Assert.Null(result.InvalidFileMovedTo);
+    }
+
+    [Fact]
     public void Load_ValidJsonWithBadValues_LoadsAndReportsProblems()
     {
         var store = new ConfigStore(_folder);
@@ -185,6 +225,22 @@ public sealed class ConfigStoreTests : IDisposable
     private sealed class FixedTimeProvider(DateTimeOffset now) : TimeProvider
     {
         public override DateTimeOffset GetUtcNow() => now;
+
+        public override TimeZoneInfo LocalTimeZone => TimeZoneInfo.Utc;
+    }
+
+    /// <summary>
+    /// Stands in for the settings app and the agent racing to move the same
+    /// broken file: the store reads the time just before it moves the file, so
+    /// the file disappears at that moment.
+    /// </summary>
+    private sealed class MovesFileAwayTimeProvider(Action moveFileAway) : TimeProvider
+    {
+        public override DateTimeOffset GetUtcNow()
+        {
+            moveFileAway();
+            return new DateTimeOffset(2026, 10, 26, 15, 30, 0, TimeSpan.Zero);
+        }
 
         public override TimeZoneInfo LocalTimeZone => TimeZoneInfo.Utc;
     }

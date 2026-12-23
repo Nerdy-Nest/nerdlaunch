@@ -27,7 +27,10 @@ public enum ConfigLoadStatus
     [JsonStringEnumMemberName("newerVersion")]
     NewerVersion,
 
-    /// <summary>The file exists but couldn't be opened, for example because it is locked. Read-only.</summary>
+    /// <summary>
+    /// The file exists but couldn't be opened, for example because it is locked,
+    /// or it is broken and couldn't be moved aside. Read-only.
+    /// </summary>
     [JsonStringEnumMemberName("unreadable")]
     Unreadable,
 }
@@ -108,8 +111,23 @@ public sealed class ConfigStore
         }
         catch (JsonException ex)
         {
-            var movedTo = MoveInvalidFileAside();
-            return new(ConfigLoadStatus.Invalid, new AppConfig(), [], movedTo, ex.Message);
+            try
+            {
+                var movedTo = MoveInvalidFileAside();
+                return new(ConfigLoadStatus.Invalid, new AppConfig(), [], movedTo, ex.Message);
+            }
+            catch (Exception moveError) when (moveError is IOException or UnauthorizedAccessException)
+            {
+                // Gone already: the other NerdLaunch program moved it aside first.
+                if (!File.Exists(ConfigPath))
+                {
+                    return new(ConfigLoadStatus.NotFound, new AppConfig(), []);
+                }
+
+                // Still there but can't be moved (locked, say). Read-only, so
+                // nothing saves over it; the next load tries again.
+                return new(ConfigLoadStatus.Unreadable, new AppConfig(), [], ErrorMessage: moveError.Message);
+            }
         }
     }
 
