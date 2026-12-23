@@ -66,7 +66,8 @@ public sealed partial class KeysPage : Page
     {
         var editor = new KeyEditorViewModel(card?.Binding, ViewModel.Bindings);
         var dialog = new KeyEditorDialog(editor);
-        if (await DialogService.ShowBelowTitleBarAsync(dialog, XamlRoot) == ContentDialogResult.Primary)
+        await DialogService.ShowBelowTitleBarAsync(dialog, XamlRoot);
+        if (dialog.IsSaved)
         {
             ViewModel.Save(editor.ToBinding());
         }

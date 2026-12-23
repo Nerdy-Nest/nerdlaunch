@@ -36,6 +36,8 @@ internal sealed partial class KeyEditorViewModel : ObservableObject
         HideWindow = action.HideWindow;
         IfRunningIndex = action.IfRunning == IfRunning.Switch || IsNew ? 0 : 1;
         Name = _original.Name;
+        HasMoreOptionsSet = ShowMoreOptions && (Arguments.Length > 0 || WorkingDirectory.Length > 0 || RunAsAdmin
+            || (IsCommand && HideWindow) || (IsApp && IsNewIfRunning));
 
         // A Start menu app is shown by its icon and name, not its id. If
         // Windows no longer knows the app, the id stays visible in the box.
@@ -44,6 +46,7 @@ internal sealed partial class KeyEditorViewModel : ObservableObject
             ShowInstalledApp(appName);
         }
 
+        UpdateAppIcon();
         SuggestedShortcut = ShortcutChecks.NextSuggestion(allBindings.Where(b => b.Id != _original.Id));
         Validate();
     }
@@ -74,9 +77,9 @@ internal sealed partial class KeyEditorViewModel : ObservableObject
 
     // Action
 
-    /// <summary>The selected <see cref="ActionType"/>, as an index for RadioButtons.</summary>
+    /// <summary>The selected <see cref="ActionType"/>, as an index.</summary>
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(IsApp), nameof(IsFile), nameof(IsUrl), nameof(IsCommand), nameof(ShowArguments), nameof(ShowMoreOptions), nameof(TargetHeader), nameof(TargetPlaceholder), nameof(ShowAppTile), nameof(ShowTargetBox))]
+    [NotifyPropertyChangedFor(nameof(IsApp), nameof(IsFile), nameof(IsUrl), nameof(IsCommand), nameof(ShowMoreOptions), nameof(TargetHeader), nameof(TargetPlaceholder), nameof(ShowTargetBox), nameof(ShowAppPath))]
     public partial int TypeIndex { get; set; }
 
     public ActionType Type => (ActionType)TypeIndex;
@@ -89,8 +92,6 @@ internal sealed partial class KeyEditorViewModel : ObservableObject
 
     public bool IsCommand => Type == ActionType.Command;
 
-    public bool ShowArguments => Type is ActionType.App or ActionType.Command;
-
     public bool ShowMoreOptions => Type is ActionType.App or ActionType.Command;
 
     public string TargetHeader => Strings.Get($"TargetHeader_{Type}");
@@ -98,29 +99,64 @@ internal sealed partial class KeyEditorViewModel : ObservableObject
     public string TargetPlaceholder => Strings.Get($"TargetPlaceholder_{Type}");
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(AppTileTitle), nameof(AppTileCaption), nameof(AppTileAction), nameof(AppTileName), nameof(AppTileToolTip))]
     public partial string Target { get; set; } = "";
+
+    /// <summary>The box for a path, web address or program. App has its tile instead.</summary>
+    public bool ShowTargetBox => !IsApp;
+
+    // The app tile
+
+    private bool HasTarget => !string.IsNullOrWhiteSpace(Target);
 
     /// <summary>
     /// True when the target is a Start menu app chosen from the list (or saved
     /// that way), so it is shown by its icon and name instead of its id.
     /// </summary>
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(ShowAppTile), nameof(ShowTargetBox))]
+    [NotifyPropertyChangedFor(nameof(ShowAppPath), nameof(AppTileTitle), nameof(AppTileCaption), nameof(AppTileName))]
     public partial bool IsInstalledApp { get; private set; }
 
-    public bool ShowAppTile => IsApp && IsInstalledApp;
-
-    public bool ShowTargetBox => !ShowAppTile;
-
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(AppTileName))]
+    [NotifyPropertyChangedFor(nameof(AppTileTitle), nameof(AppTileName))]
     public partial string InstalledAppName { get; private set; } = "";
 
+    /// <summary>
+    /// True once the app has been a path, and still true while the path box is
+    /// emptied, so it doesn't vanish while someone types another path.
+    /// </summary>
     [ObservableProperty]
-    public partial ImageSource? InstalledAppIcon { get; private set; }
+    [NotifyPropertyChangedFor(nameof(ShowAppPath))]
+    public partial bool IsAppPath { get; private set; }
+
+    /// <summary>An .exe or .lnk shows its path below the tile, to check or edit.</summary>
+    public bool ShowAppPath => IsApp && IsAppPath && !IsInstalledApp;
+
+    public string AppTileTitle => IsInstalledApp ? InstalledAppName
+        : HasTarget ? new LaunchAction { Type = ActionType.App, Target = Target }.TargetName
+        : Strings.Get("Editor_AppNone");
+
+    public string AppTileCaption => Strings.Get(IsInstalledApp ? "Editor_AppFromStartMenu"
+        : HasTarget ? "Editor_AppFromFile"
+        : "Editor_AppNoneHint");
+
+    public string AppTileAction => Strings.Get(HasTarget ? "Editor_AppChange" : "Editor_AppChoose");
 
     /// <summary>"Calculator, from the Start menu. Choose another app", for screen readers.</summary>
-    public string AppTileName => Strings.Format("Editor_AppTileName", InstalledAppName);
+    public string AppTileName => IsInstalledApp ? Strings.Format("Editor_AppTileName", AppTileTitle)
+        : HasTarget ? Strings.Format("Editor_AppTileFileName", AppTileTitle)
+        : AppTileTitle;
+
+    public string? AppTileToolTip => HasTarget ? Target : null;
+
+    /// <summary>The app's own icon, or null to show a glyph instead.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ShowAppGlyph))]
+    public partial ImageSource? AppIcon { get; private set; }
+
+    public bool ShowAppGlyph => AppIcon is null;
+
+    // Options
 
     [ObservableProperty]
     public partial string Arguments { get; set; } = "";
@@ -148,6 +184,12 @@ internal sealed partial class KeyEditorViewModel : ObservableObject
 
     [ObservableProperty]
     public partial string NamePlaceholder { get; private set; } = "";
+
+    /// <summary>
+    /// The key came with one of the options in More options set, so they are
+    /// shown from the start rather than hidden.
+    /// </summary>
+    public bool HasMoreOptionsSet { get; }
 
     // Validation and test
 
@@ -188,7 +230,7 @@ internal sealed partial class KeyEditorViewModel : ObservableObject
         {
             Type = Type,
             Target = Target.Trim(),
-            Arguments = ShowArguments && Arguments.Trim().Length > 0 ? Arguments.Trim() : null,
+            Arguments = ShowMoreOptions && Arguments.Trim().Length > 0 ? Arguments.Trim() : null,
             WorkingDirectory = ShowMoreOptions && WorkingDirectory.Trim().Length > 0 ? WorkingDirectory.Trim() : null,
             RunAsAdmin = ShowMoreOptions && RunAsAdmin,
             IfRunning = IsApp && IfRunningIndex == 0 ? IfRunning.Switch : IfRunning.New,
@@ -221,6 +263,22 @@ internal sealed partial class KeyEditorViewModel : ObservableObject
     }
 
     /// <summary>
+    /// Uses an .exe or .lnk chosen with the file picker.
+    /// </summary>
+    public void UseAppFile(string path)
+    {
+        Target = path;
+        UpdateAppIcon();
+    }
+
+    /// <summary>
+    /// Finds the app's icon. Not done while its path is being typed, because
+    /// looking up half a path can be slow (on a network, say).
+    /// </summary>
+    public void UpdateAppIcon() =>
+        AppIcon = IsApp ? IconCache.For(new LaunchAction { Type = ActionType.App, Target = Target }) : null;
+
+    /// <summary>
     /// Lists the Start menu's apps (once), then their icons.
     /// </summary>
     public async Task LoadAppsAsync()
@@ -251,16 +309,24 @@ internal sealed partial class KeyEditorViewModel : ObservableObject
 
     partial void OnShortcutChanged(Shortcut? value) => Validate();
 
-    partial void OnTypeIndexChanged(int value) => Validate();
+    partial void OnTypeIndexChanged(int value)
+    {
+        IsAppPath = HasTarget;
+        UpdateAppIcon();
+        Validate();
+    }
 
     partial void OnTargetChanged(string value)
     {
-        // Any other target (a path from Browse, or a file chosen as another
-        // type) goes back to showing the editable box.
+        // Any other target (a file, or something chosen as another type) goes
+        // back to showing its path.
         if (!IsStartMenuApp(value))
         {
             IsInstalledApp = false;
         }
+
+        IsAppPath |= HasTarget;
+        AppIcon = null;
 
         Validate();
     }
@@ -288,7 +354,7 @@ internal sealed partial class KeyEditorViewModel : ObservableObject
         CanTest = !problems.Any(p => p.Path.Contains(".action.", StringComparison.Ordinal));
         CanSave = Shortcut is not null && problems.Count == 0;
         NamePlaceholder = string.IsNullOrWhiteSpace(binding.Action.Target) ? Strings.Get("Editor_NameOptional")
-            : ShowAppTile ? InstalledAppName
+            : IsApp && IsInstalledApp ? InstalledAppName
             : binding.Action.TargetName;
         TestResult = null;
     }
@@ -296,8 +362,8 @@ internal sealed partial class KeyEditorViewModel : ObservableObject
     private void ShowInstalledApp(string name)
     {
         InstalledAppName = name;
-        InstalledAppIcon = IconCache.For(new LaunchAction { Type = ActionType.App, Target = Target });
         IsInstalledApp = true;
+        UpdateAppIcon();
         Validate();
     }
 

@@ -38,6 +38,9 @@ public sealed partial class ShortcutRecorder : UserControl
         set => SetValue(ShortcutProperty, value);
     }
 
+    /// <summary>True while the next key pressed is recorded.</summary>
+    public bool IsListening => _listening;
+
     /// <summary>
     /// Lets the agent have its hotkeys back. Called when the dialog closes, in
     /// case focus is still here.

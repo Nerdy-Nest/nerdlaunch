@@ -92,7 +92,7 @@ Start it again without "Run as administrator".</value>
     <comment>In the sidebar when NerdLaunch is running in the background and the keys work.</comment>
   </data>
   <data name="Status_SuspendedDetail" xml:space="preserve">
-    <value>Keys are off while recording</value>
+    <value>Recording a key</value>
     <comment>Under "Running" in the sidebar while the shortcut box is recording.</comment>
   </data>
   <data name="KeysSummary_Active.Text" xml:space="preserve">
@@ -361,12 +361,6 @@ Start it again without "Run as administrator".</value>
   <data name="TargetPlaceholder_Command" xml:space="preserve">
     <value>For example, powershell.exe</value>
   </data>
-  <data name="Editor_BrowseApp.Content" xml:space="preserve">
-    <value>Browse…</value>
-  </data>
-  <data name="Editor_InstalledApps.Content" xml:space="preserve">
-    <value>Installed apps</value>
-  </data>
   <data name="Editor_InstalledAppsSearch.PlaceholderText" xml:space="preserve">
     <value>Search apps</value>
   </data>
@@ -376,13 +370,40 @@ Start it again without "Run as administrator".</value>
   <data name="Editor_InstalledAppsLoading.Text" xml:space="preserve">
     <value>Loading apps…</value>
   </data>
-  <data name="Editor_InstalledAppCaption.Text" xml:space="preserve">
-    <value>From the Start menu</value>
-    <comment>Under the name of an app chosen from the installed apps list.</comment>
+  <data name="Editor_AppNone" xml:space="preserve">
+    <value>Choose an app</value>
   </data>
-  <data name="Editor_ChangeApp.Text" xml:space="preserve">
+  <data name="Editor_AppNoneHint" xml:space="preserve">
+    <value>From the Start menu, or a file on this PC</value>
+  </data>
+  <data name="Editor_AppFromStartMenu" xml:space="preserve">
+    <value>From the Start menu</value>
+  </data>
+  <data name="Editor_AppFromFile" xml:space="preserve">
+    <value>App or shortcut file</value>
+    <comment>The app is an .exe or .lnk file.</comment>
+  </data>
+  <data name="Editor_AppChoose" xml:space="preserve">
+    <value>Choose</value>
+  </data>
+  <data name="Editor_AppChange" xml:space="preserve">
     <value>Change</value>
-    <comment>On the chosen app; opens the installed apps list to pick another.</comment>
+  </data>
+  <data name="Editor_MenuInstalledApps.Text" xml:space="preserve">
+    <value>Installed apps</value>
+  </data>
+  <data name="Editor_MenuBrowseFile.Text" xml:space="preserve">
+    <value>Browse for a file…</value>
+  </data>
+  <data name="Editor_AppPath.PlaceholderText" xml:space="preserve">
+    <value>Path to an app or shortcut</value>
+  </data>
+  <data name="Editor_AppPath.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>App</value>
+  </data>
+  <data name="Editor_AppTileFileName" xml:space="preserve">
+    <value>{0}, from a file. Choose another app</value>
+    <comment>{0} is the app's name. Read by screen readers.</comment>
   </data>
   <data name="Editor_AppTileName" xml:space="preserve">
     <value>{0}, from the Start menu. Choose another app</value>

@@ -5,22 +5,95 @@
     xmlns:controls="using:NerdLaunch.Settings.Controls"
     xmlns:vm="using:NerdLaunch.Settings.ViewModels"
     Title="{x:Bind ViewModel.Title}"
-    DefaultButton="Primary"
-    FullSizeDesired="True"
-    IsPrimaryButtonEnabled="{x:Bind ViewModel.CanSave, Mode=OneWay}"
+    KeyDown="OnKeyDown"
     Closing="OnClosing">
 
   <ContentDialog.Resources>
     <x:Double x:Key="ContentDialogMaxWidth">720</x:Double>
+    <!-- The dialog has its own footer, which reaches the edges, so the padding is on each part instead. -->
+    <Thickness x:Key="ContentDialogPadding">0</Thickness>
+    <Thickness x:Key="ContentDialogTitleMargin">24,24,24,12</Thickness>
+    <Thickness x:Key="ContentDialogSeparatorThickness">0</Thickness>
+
     <Style x:Key="EditorSectionHeaderStyle" TargetType="TextBlock" BasedOn="{StaticResource BodyStrongTextBlockStyle}">
       <Setter Property="AutomationProperties.HeadingLevel" Value="Level2" />
     </Style>
+
+    <!-- One segment of the action choice: a radio button drawn as a tile, the
+         chosen one raised and underlined with the accent colour. -->
+    <Style x:Key="SegmentStyle" TargetType="RadioButton">
+      <Setter Property="MinWidth" Value="0" />
+      <Setter Property="MinHeight" Value="32" />
+      <Setter Property="HorizontalAlignment" Value="Stretch" />
+      <Setter Property="VerticalAlignment" Value="Stretch" />
+      <Setter Property="Padding" Value="8,4" />
+      <Setter Property="Foreground" Value="{ThemeResource TextFillColorPrimaryBrush}" />
+      <Setter Property="CornerRadius" Value="{StaticResource ControlCornerRadius}" />
+      <Setter Property="UseSystemFocusVisuals" Value="True" />
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="RadioButton">
+            <Grid x:Name="Tile" Background="Transparent" BorderThickness="1" BorderBrush="Transparent" CornerRadius="{TemplateBinding CornerRadius}">
+              <VisualStateManager.VisualStateGroups>
+                <VisualStateGroup x:Name="CommonStates">
+                  <VisualState x:Name="Normal" />
+                  <VisualState x:Name="PointerOver">
+                    <VisualState.Setters>
+                      <Setter Target="Hover.Background" Value="{ThemeResource SubtleFillColorSecondaryBrush}" />
+                    </VisualState.Setters>
+                  </VisualState>
+                  <VisualState x:Name="Pressed">
+                    <VisualState.Setters>
+                      <Setter Target="Hover.Background" Value="{ThemeResource SubtleFillColorTertiaryBrush}" />
+                    </VisualState.Setters>
+                  </VisualState>
+                </VisualStateGroup>
+                <VisualStateGroup x:Name="CheckStates">
+                  <VisualState x:Name="Unchecked" />
+                  <VisualState x:Name="Checked">
+                    <VisualState.Setters>
+                      <Setter Target="Tile.Background" Value="{ThemeResource ControlFillColorDefaultBrush}" />
+                      <Setter Target="Tile.BorderBrush" Value="{ThemeResource ControlStrokeColorDefaultBrush}" />
+                      <Setter Target="Mark.Opacity" Value="1" />
+                    </VisualState.Setters>
+                  </VisualState>
+                </VisualStateGroup>
+              </VisualStateManager.VisualStateGroups>
+              <Border x:Name="Hover" CornerRadius="{TemplateBinding CornerRadius}" />
+              <ContentPresenter
+                  Margin="{TemplateBinding Padding}"
+                  HorizontalAlignment="Center"
+                  VerticalAlignment="Center"
+                  Content="{TemplateBinding Content}"
+                  Foreground="{TemplateBinding Foreground}"
+                  TextWrapping="Wrap" />
+              <Rectangle
+                  x:Name="Mark"
+                  Width="16"
+                  Height="3"
+                  VerticalAlignment="Bottom"
+                  Opacity="0"
+                  RadiusX="1.5"
+                  RadiusY="1.5"
+                  Fill="{ThemeResource AccentFillColorDefaultBrush}" />
+            </Grid>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
   </ContentDialog.Resources>
 
-  <!-- The dialog fills the window below the title bar, and this scrolls inside it.
-       The scroll bar sits in the dialog's own padding, clear of the fields. -->
-  <ScrollViewer Margin="0,0,-16,0" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
-  <StackPanel MinWidth="520" Margin="0,4,16,8" Spacing="16">
+  <!-- The dialog is as tall as its fields, up to the space below the title bar;
+       past that the fields scroll and the footer stays put. The scroll bar sits
+       in the dialog's own padding, clear of the fields. One width, whatever
+       the messages say. -->
+  <Grid Width="568">
+  <Grid.RowDefinitions>
+    <RowDefinition Height="*" />
+    <RowDefinition Height="Auto" />
+  </Grid.RowDefinitions>
+  <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+  <StackPanel Margin="24,0,24,24" Spacing="16">
 
     <!-- 1. Shortcut -->
     <StackPanel Spacing="8">
@@ -72,58 +145,141 @@
     <StackPanel Spacing="12">
       <TextBlock x:Uid="Editor_ActionLabel" Style="{StaticResource EditorSectionHeaderStyle}" />
 
-      <!-- Plain radio buttons rather than a RadioButtons control, whose
-           accessibility "select" fails for some items (seen with UI Automation).
-           Tab enters the group once and the arrow keys move within it, as before. -->
-      <Grid TabFocusNavigation="Once" XYFocusKeyboardNavigation="Enabled">
-        <Grid.ColumnDefinitions>
-          <ColumnDefinition Width="*" />
-          <ColumnDefinition Width="*" />
-          <ColumnDefinition Width="*" />
-          <ColumnDefinition Width="*" />
-        </Grid.ColumnDefinitions>
-        <RadioButton x:Uid="Editor_TypeApp" MinWidth="0" GroupName="ActionType" Tag="0" IsChecked="{x:Bind ViewModel.IsApp, Mode=OneWay}" Checked="OnTypeChecked" />
-        <RadioButton x:Uid="Editor_TypeFile" Grid.Column="1" MinWidth="0" GroupName="ActionType" Tag="1" IsChecked="{x:Bind ViewModel.IsFile, Mode=OneWay}" Checked="OnTypeChecked" />
-        <RadioButton x:Uid="Editor_TypeUrl" Grid.Column="2" MinWidth="0" GroupName="ActionType" Tag="2" IsChecked="{x:Bind ViewModel.IsUrl, Mode=OneWay}" Checked="OnTypeChecked" />
-        <RadioButton x:Uid="Editor_TypeCommand" Grid.Column="3" MinWidth="0" GroupName="ActionType" Tag="3" IsChecked="{x:Bind ViewModel.IsCommand, Mode=OneWay}" Checked="OnTypeChecked" />
-      </Grid>
+      <!-- One choice drawn as segments. Plain radio buttons rather than a
+           RadioButtons control, whose accessibility "select" fails for some items
+           (seen with UI Automation). Tab stops once, on the chosen one, and the
+           arrow keys choose the next or previous one. -->
+      <Border
+          Padding="3"
+          CornerRadius="{StaticResource CardCornerRadius}"
+          BorderThickness="1"
+          BorderBrush="{ThemeResource ControlStrokeColorDefaultBrush}"
+          Background="{ThemeResource ControlAltFillColorSecondaryBrush}">
+        <Grid
+            ColumnSpacing="4"
+            TabFocusNavigation="Once"
+            GettingFocus="OnTypesGettingFocus"
+            PreviewKeyDown="OnTypesPreviewKeyDown">
+          <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*" />
+            <ColumnDefinition Width="*" />
+            <ColumnDefinition Width="*" />
+            <ColumnDefinition Width="*" />
+          </Grid.ColumnDefinitions>
+          <RadioButton x:Name="TypeApp" x:Uid="Editor_TypeApp" Style="{StaticResource SegmentStyle}" GroupName="ActionType" Tag="0" IsChecked="{x:Bind ViewModel.IsApp, Mode=OneWay}" Checked="OnTypeChecked" />
+          <RadioButton x:Name="TypeFile" x:Uid="Editor_TypeFile" Grid.Column="1" Style="{StaticResource SegmentStyle}" GroupName="ActionType" Tag="1" IsChecked="{x:Bind ViewModel.IsFile, Mode=OneWay}" Checked="OnTypeChecked" />
+          <RadioButton x:Name="TypeUrl" x:Uid="Editor_TypeUrl" Grid.Column="2" Style="{StaticResource SegmentStyle}" GroupName="ActionType" Tag="2" IsChecked="{x:Bind ViewModel.IsUrl, Mode=OneWay}" Checked="OnTypeChecked" />
+          <RadioButton x:Name="TypeCommand" x:Uid="Editor_TypeCommand" Grid.Column="3" Style="{StaticResource SegmentStyle}" GroupName="ActionType" Tag="3" IsChecked="{x:Bind ViewModel.IsCommand, Mode=OneWay}" Checked="OnTypeChecked" />
+        </Grid>
+      </Border>
 
       <StackPanel Spacing="8">
-        <!-- A Start menu app: its icon and name. Click to choose another. -->
-        <StackPanel Spacing="8" Visibility="{x:Bind ViewModel.ShowAppTile, Mode=OneWay}">
-          <TextBlock Text="{x:Bind ViewModel.TargetHeader, Mode=OneWay}" />
-          <Button
-              x:Name="AppTile"
-              Padding="12,8"
-              HorizontalAlignment="Stretch"
-              HorizontalContentAlignment="Stretch"
-              AutomationProperties.Name="{x:Bind ViewModel.AppTileName, Mode=OneWay}"
-              ToolTipService.ToolTip="{x:Bind ViewModel.Target, Mode=OneWay}"
-              Click="OnAppTileClick">
-            <Grid ColumnSpacing="12">
-              <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="Auto" />
-                <ColumnDefinition Width="*" />
-                <ColumnDefinition Width="Auto" />
-              </Grid.ColumnDefinitions>
-              <Image Width="32" Height="32" VerticalAlignment="Center" Source="{x:Bind ViewModel.InstalledAppIcon, Mode=OneWay}" />
-              <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                <TextBlock Text="{x:Bind ViewModel.InstalledAppName, Mode=OneWay}" Style="{StaticResource BodyStrongTextBlockStyle}" TextTrimming="CharacterEllipsis" />
-                <TextBlock x:Uid="Editor_InstalledAppCaption" Style="{StaticResource CardDescriptionStyle}" />
-              </StackPanel>
-              <StackPanel Grid.Column="2" VerticalAlignment="Center" Orientation="Horizontal" Spacing="8">
-                <TextBlock x:Uid="Editor_ChangeApp" Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" />
-                <FontIcon FontSize="12" Glyph="&#xE70D;" Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" />
-              </StackPanel>
+        <!-- App: a tile with the app's icon and name, or "Choose an app". Click it
+             for the ways to choose. A file's path can be edited below the tile. -->
+        <Button
+            x:Name="AppTile"
+            Padding="12,8"
+            HorizontalAlignment="Stretch"
+            HorizontalContentAlignment="Stretch"
+            Visibility="{x:Bind ViewModel.IsApp, Mode=OneWay}"
+            AutomationProperties.Name="{x:Bind ViewModel.AppTileName, Mode=OneWay}"
+            ToolTipService.ToolTip="{x:Bind ViewModel.AppTileToolTip, Mode=OneWay}">
+          <Button.Flyout>
+            <MenuFlyout Placement="BottomEdgeAlignedRight">
+              <MenuFlyoutItem x:Uid="Editor_MenuInstalledApps" Click="OnInstalledAppsClick">
+                <MenuFlyoutItem.Icon>
+                  <FontIcon Glyph="&#xE71D;" />
+                </MenuFlyoutItem.Icon>
+              </MenuFlyoutItem>
+              <MenuFlyoutItem x:Uid="Editor_MenuBrowseFile" Click="OnBrowseAppClick">
+                <MenuFlyoutItem.Icon>
+                  <FontIcon Glyph="&#xE8E5;" />
+                </MenuFlyoutItem.Icon>
+              </MenuFlyoutItem>
+            </MenuFlyout>
+          </Button.Flyout>
+          <FlyoutBase.AttachedFlyout>
+            <Flyout x:Name="AppsFlyout" Placement="Bottom" Opening="OnInstalledAppsOpening">
+            <Grid Width="320" Height="380" RowSpacing="8">
+              <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+              </Grid.RowDefinitions>
+              <TextBox
+                  x:Uid="Editor_InstalledAppsSearch"
+                  Text="{x:Bind ViewModel.AppSearch, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+              <TextBlock
+                  x:Uid="Editor_InstalledAppsLoading"
+                  Grid.Row="1"
+                  Visibility="{x:Bind ViewModel.IsLoadingApps, Mode=OneWay}"
+                  Style="{StaticResource CardDescriptionStyle}" />
+              <ListView
+                  x:Name="AppsList"
+                  Grid.Row="1"
+                  SelectionMode="None"
+                  IsItemClickEnabled="True"
+                  ItemClick="OnInstalledAppClick"
+                  ItemsSource="{x:Bind ViewModel.Apps}">
+                <ListView.ItemTemplate>
+                  <DataTemplate x:DataType="vm:InstalledAppItem">
+                    <StackPanel Orientation="Horizontal" Spacing="12" AutomationProperties.Name="{x:Bind Name}">
+                      <Image Width="24" Height="24" Source="{x:Bind Icon, Mode=OneWay}" />
+                      <TextBlock VerticalAlignment="Center" Text="{x:Bind Name}" TextTrimming="CharacterEllipsis" />
+                    </StackPanel>
+                  </DataTemplate>
+                </ListView.ItemTemplate>
+              </ListView>
             </Grid>
-          </Button>
-        </StackPanel>
-
+            </Flyout>
+          </FlyoutBase.AttachedFlyout>
+          <Grid ColumnSpacing="12">
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="Auto" />
+              <ColumnDefinition Width="*" />
+              <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <Grid Width="32" Height="32" VerticalAlignment="Center">
+              <Image Source="{x:Bind ViewModel.AppIcon, Mode=OneWay}" />
+              <FontIcon
+                  FontSize="20"
+                  Glyph="&#xE737;"
+                  Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                  Visibility="{x:Bind ViewModel.ShowAppGlyph, Mode=OneWay}" />
+            </Grid>
+            <StackPanel Grid.Column="1" VerticalAlignment="Center">
+              <TextBlock Text="{x:Bind ViewModel.AppTileTitle, Mode=OneWay}" Style="{StaticResource BodyStrongTextBlockStyle}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" />
+              <TextBlock Text="{x:Bind ViewModel.AppTileCaption, Mode=OneWay}" Style="{StaticResource CardDescriptionStyle}" />
+            </StackPanel>
+            <StackPanel Grid.Column="2" VerticalAlignment="Center" Orientation="Horizontal" Spacing="8">
+              <TextBlock Text="{x:Bind ViewModel.AppTileAction, Mode=OneWay}" Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" />
+              <FontIcon FontSize="12" Glyph="&#xE70D;" Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" />
+            </StackPanel>
+          </Grid>
+        </Button>
         <TextBox
-            Header="{x:Bind ViewModel.TargetHeader, Mode=OneWay}"
-            PlaceholderText="{x:Bind ViewModel.TargetPlaceholder, Mode=OneWay}"
+            x:Uid="Editor_AppPath"
             Text="{x:Bind ViewModel.Target, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-            Visibility="{x:Bind ViewModel.ShowTargetBox, Mode=OneWay}" />
+            LostFocus="OnAppPathLostFocus"
+            Visibility="{x:Bind ViewModel.ShowAppPath, Mode=OneWay}" />
+
+        <!-- The other types: a path, web address or program -->
+        <Grid Visibility="{x:Bind ViewModel.ShowTargetBox, Mode=OneWay}">
+          <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*" />
+            <ColumnDefinition Width="Auto" />
+          </Grid.ColumnDefinitions>
+          <TextBox
+              Header="{x:Bind ViewModel.TargetHeader, Mode=OneWay}"
+              PlaceholderText="{x:Bind ViewModel.TargetPlaceholder, Mode=OneWay}"
+              Text="{x:Bind ViewModel.Target, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+          <Button
+              x:Uid="Editor_BrowseProgram"
+              Grid.Column="1"
+              Margin="8,0,0,0"
+              VerticalAlignment="Bottom"
+              Visibility="{x:Bind ViewModel.IsCommand, Mode=OneWay}"
+              Click="OnBrowseProgramClick" />
+        </Grid>
         <TextBlock
             Text="{x:Bind ViewModel.TargetError, Mode=OneWay}"
             Visibility="{x:Bind ViewModel.HasTargetError, Mode=OneWay}"
@@ -132,61 +288,11 @@
             TextWrapping="Wrap"
             AutomationProperties.LiveSetting="Polite" />
 
-        <StackPanel Orientation="Horizontal" Spacing="8" Visibility="{x:Bind ViewModel.IsApp, Mode=OneWay}">
-          <Button x:Uid="Editor_BrowseApp" Click="OnBrowseAppClick" />
-          <Button x:Uid="Editor_InstalledApps" Visibility="{x:Bind ViewModel.ShowTargetBox, Mode=OneWay}">
-            <Button.Flyout>
-              <Flyout x:Name="AppsFlyout" Placement="Bottom" Opening="OnInstalledAppsOpening">
-                <Grid Width="320" Height="380" RowSpacing="8">
-                  <Grid.RowDefinitions>
-                    <RowDefinition Height="Auto" />
-                    <RowDefinition Height="*" />
-                  </Grid.RowDefinitions>
-                  <TextBox
-                      x:Uid="Editor_InstalledAppsSearch"
-                      Text="{x:Bind ViewModel.AppSearch, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
-                  <TextBlock
-                      x:Uid="Editor_InstalledAppsLoading"
-                      Grid.Row="1"
-                      Visibility="{x:Bind ViewModel.IsLoadingApps, Mode=OneWay}"
-                      Style="{StaticResource CardDescriptionStyle}" />
-                  <ListView
-                      x:Name="AppsList"
-                      Grid.Row="1"
-                      SelectionMode="None"
-                      IsItemClickEnabled="True"
-                      ItemClick="OnInstalledAppClick"
-                      ItemsSource="{x:Bind ViewModel.Apps}">
-                    <ListView.ItemTemplate>
-                      <DataTemplate x:DataType="vm:InstalledAppItem">
-                        <StackPanel Orientation="Horizontal" Spacing="12" AutomationProperties.Name="{x:Bind Name}">
-                          <Image Width="24" Height="24" Source="{x:Bind Icon, Mode=OneWay}" />
-                          <TextBlock VerticalAlignment="Center" Text="{x:Bind Name}" TextTrimming="CharacterEllipsis" />
-                        </StackPanel>
-                      </DataTemplate>
-                    </ListView.ItemTemplate>
-                  </ListView>
-                </Grid>
-              </Flyout>
-            </Button.Flyout>
-          </Button>
-        </StackPanel>
-
         <StackPanel Orientation="Horizontal" Spacing="8" Visibility="{x:Bind ViewModel.IsFile, Mode=OneWay}">
           <Button x:Uid="Editor_ChooseFile" Click="OnChooseFileClick" />
           <Button x:Uid="Editor_ChooseFolder" Click="OnChooseFolderClick" />
         </StackPanel>
-
-        <Button
-            x:Uid="Editor_BrowseProgram"
-            Visibility="{x:Bind ViewModel.IsCommand, Mode=OneWay}"
-            Click="OnBrowseProgramClick" />
       </StackPanel>
-
-      <TextBox
-          x:Uid="Editor_Arguments"
-          Visibility="{x:Bind ViewModel.ShowArguments, Mode=OneWay}"
-          Text="{x:Bind ViewModel.Arguments, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
     </StackPanel>
 
     <!-- 3. Name -->
@@ -195,15 +301,21 @@
         PlaceholderText="{x:Bind ViewModel.NamePlaceholder, Mode=OneWay}"
         Text="{x:Bind ViewModel.Name, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
 
-    <!-- 4. More options -->
+    <!-- 4. More options, already open if any of them is set. File and Website
+         have none, but keep the space so the dialog doesn't jump between types. -->
+    <Grid MinHeight="48">
     <Expander
         x:Name="MoreOptions"
         x:Uid="Editor_MoreOptions"
         HorizontalAlignment="Stretch"
         HorizontalContentAlignment="Stretch"
+        IsExpanded="{x:Bind ViewModel.HasMoreOptionsSet}"
         Visibility="{x:Bind ViewModel.ShowMoreOptions, Mode=OneWay}"
         SizeChanged="OnMoreOptionsSizeChanged">
       <StackPanel Spacing="12">
+        <TextBox
+            x:Uid="Editor_Arguments"
+            Text="{x:Bind ViewModel.Arguments, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
         <TextBox
             x:Uid="Editor_WorkingDirectory"
             Text="{x:Bind ViewModel.WorkingDirectory, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
@@ -224,24 +336,49 @@
         </StackPanel>
       </StackPanel>
     </Expander>
-
-    <!-- 5. Test -->
-    <StackPanel Orientation="Horizontal" Spacing="12">
-      <Button
-          IsEnabled="{x:Bind ViewModel.CanTest, Mode=OneWay}"
-          AutomationProperties.Name="{x:Bind TestText.Text}"
-          Click="OnTestClick">
-        <StackPanel Orientation="Horizontal" Spacing="8">
-          <FontIcon FontSize="16" Glyph="&#xE768;" />
-          <TextBlock x:Name="TestText" x:Uid="Editor_Test" />
-        </StackPanel>
-      </Button>
-      <TextBlock
-          VerticalAlignment="Center"
-          Text="{x:Bind ViewModel.TestResult, Mode=OneWay}"
-          TextWrapping="Wrap"
-          AutomationProperties.LiveSetting="Polite" />
-    </StackPanel>
+    </Grid>
   </StackPanel>
   </ScrollViewer>
+
+  <!-- 5. Test, Save and Cancel. Our own footer, because ContentDialog's buttons
+       always stretch across the dialog. -->
+  <Grid
+      Grid.Row="1"
+      Padding="24,16"
+      ColumnSpacing="12"
+      BorderThickness="0,1,0,0"
+      BorderBrush="{ThemeResource ContentDialogSeparatorBorderBrush}"
+      Background="{ThemeResource ContentDialogBackground}">
+    <Grid.ColumnDefinitions>
+      <ColumnDefinition Width="Auto" />
+      <ColumnDefinition Width="*" />
+      <ColumnDefinition Width="Auto" />
+    </Grid.ColumnDefinitions>
+    <Button
+        VerticalAlignment="Center"
+        IsEnabled="{x:Bind ViewModel.CanTest, Mode=OneWay}"
+        AutomationProperties.Name="{x:Bind TestText.Text}"
+        Click="OnTestClick">
+      <StackPanel Orientation="Horizontal" Spacing="8">
+        <FontIcon FontSize="16" Glyph="&#xE768;" />
+        <TextBlock x:Name="TestText" x:Uid="Editor_Test" />
+      </StackPanel>
+    </Button>
+    <TextBlock
+        Grid.Column="1"
+        VerticalAlignment="Center"
+        Text="{x:Bind ViewModel.TestResult, Mode=OneWay}"
+        Style="{StaticResource CaptionTextBlockStyle}"
+        AutomationProperties.LiveSetting="Polite" />
+    <StackPanel Grid.Column="2" VerticalAlignment="Center" Orientation="Horizontal" Spacing="8">
+      <Button
+          x:Name="SaveButton"
+          MinWidth="96"
+          Style="{StaticResource AccentButtonStyle}"
+          IsEnabled="{x:Bind ViewModel.CanSave, Mode=OneWay}"
+          Click="OnSaveClick" />
+      <Button x:Name="CancelButton" MinWidth="96" Click="OnCancelClick" />
+    </StackPanel>
+  </Grid>
+  </Grid>
 </ContentDialog>
