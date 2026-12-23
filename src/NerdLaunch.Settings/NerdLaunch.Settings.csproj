@@ -34,7 +34,7 @@
 
   <ItemGroup>
     <Content Include="..\..\assets\logo\nerdlaunch.ico" Link="Assets\nerdlaunch.ico" CopyToOutputDirectory="PreserveNewest" />
-    <!-- The 32 px frame of nerdlaunch.ico, for the title bar (XAML images can't pick an .ico frame). -->
+    <!-- The 64 px frame of nerdlaunch.ico, for the sidebar and About (XAML images can't pick an .ico frame). -->
     <Content Include="Assets\AppIcon.png" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
