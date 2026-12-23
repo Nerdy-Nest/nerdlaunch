@@ -39,6 +39,10 @@ dotnet test --project tests/NerdLaunch.Core.Tests
 
 Set `DOTNET_CLI_TELEMETRY_OPTOUT=1` and `TESTINGPLATFORM_TELEMETRY_OPTOUT=1` to keep the build tools from sending usage data.
 
+`publish.ps1` also checks the agent's 5 MB budget and runs `check-no-network.ps1` on the publish folder, which fails if a networking assembly (`System.Net.*`) or a WebView2 file is in it.
+
+The settings app is published with Native AOT too, so `dotnet run` and a Debug build can work while the published app doesn't: unused code is trimmed away and some mistakes only show when the window opens. After changing the settings app, run `artifacts/publish/win-x64/NerdLaunch.Settings.exe` and try what you changed. In particular, don't cast an object that XAML hands back as `object` (a resource from `Resources[...]`, for example) to a WinUI class; its class may have been trimmed and the cast fails. Use XAML (`{ThemeResource}`, visual states) for that instead.
+
 ## Commits and pull requests
 
 Small commits with plain messages: the history is part of what people review. Say in the pull request how you checked the change, and include a screenshot for anything visible.

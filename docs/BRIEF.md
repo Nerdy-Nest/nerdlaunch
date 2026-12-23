@@ -37,7 +37,7 @@ Native C# on .NET 10 (LTS), split into two programs so only a few MB run in the 
 | Agent | Win32 app, Native AOT, `InvariantGlobalization`, trimmed | No runtime to load at start; smallest idle footprint short of C or Rust |
 | Tray icon | `Shell_NotifyIcon`, hand-written in the agent | No package needed |
 | Settings UI | WinUI 3 (Windows App SDK, latest stable) | Fluent controls, Mica, theme and accent support out of the box |
-| App model | Unpackaged, self-contained (`WindowsAppSDKSelfContained=true`) | No Store or MSIX signing needed; runs from a per-user folder |
+| App model | Unpackaged, self-contained (`WindowsAppSDKSelfContained=true`); the settings app is Native AOT too | No Store or MSIX signing needed; runs from a per-user folder; no separate .NET runtime (or its unused networking libraries) in the install folder |
 | Shared code | `NerdLaunch.Core` (config, validation, shortcuts) and `NerdLaunch.Windows` (Win32 interop), both AOT-compatible | Agent and settings app behave identically |
 | MVVM helpers | CommunityToolkit.Mvvm (MIT), settings app only | Removes boilerplate; Microsoft-maintained |
 | Settings file | System.Text.Json with source generation | Built in; source generation is required for Native AOT |
@@ -252,7 +252,7 @@ nerdlaunch/
 - `NerdLaunch.Core` has no Windows-specific code, so the rules (validation, schema, conflict checks) are unit-tested and can be mirrored by the Mac app.
 - **README:** what it does, a screenshot, install steps, how to pair it with Custom Drive, the privacy promise in plain words, and how to build from source in three commands.
 - **PRIVACY.md:** one page: what is stored, where, and that nothing is sent anywhere.
-- **CI (`build.yml`, every push and PR):** restore, build Release x64 and ARM64, run tests, and a "no network" check that fails if source or dependencies reference `System.Net.Http`, `System.Net.Sockets`, `WebView2` or `HttpClient`.
+- **CI (`build.yml`, every push and PR):** restore, build Release x64 and ARM64, run tests, and a "no network" check that fails if source or dependencies reference `System.Net.Http`, `System.Net.Sockets`, `WebView2` or `HttpClient`, or if the publish folder contains a `System.Net.*` assembly or WebView2 file.
 - **Releases (`release.yml`, on a `v*` tag):** build x64 and ARM64, produce `Setup-x64.exe`, `Setup-arm64.exe` and portable zips, publish SHA-256 checksums in the release notes, and attach build provenance (GitHub artifact attestations).
 - **Installer:** per-user install to `%LOCALAPPDATA%\Programs\`, Start menu shortcut, no admin prompt. Uninstall removes the app and its Run key, and asks before deleting the settings folder.
 - **Code signing:** not in v1. Unsigned builds will show a SmartScreen warning; the README explains "More info → Run anyway" and the checksums. Add an Authenticode certificate (or Azure Trusted Signing) later if it's sold to non-technical buyers.

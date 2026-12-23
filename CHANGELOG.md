@@ -3,6 +3,7 @@
 ## Unreleased
 
 - A cleaner, calmer settings window: a fixed sidebar with NerdLaunch's status at the bottom, the page title in the title bar, a summary of your keys at a glance, roomier key cards, and settings grouped into cards. The key editor is wider and as tall as the window, and shows an app from the Start menu by its icon and name instead of its id. The minimise, maximise and close buttons are now easy to see in the light theme.
+- A much smaller download and install: the installer goes from about 45 MB to 17 MB and the installed app from about 170 MB to 70 MB. The settings window is now compiled with Native AOT like the tray agent, so the install folder no longer carries a copy of the .NET runtime (which included its networking libraries, unused), and WebView2, which NerdLaunch never uses, is left out. The window also opens faster and uses less memory. Building now fails if a networking library or WebView2 file ends up in the install folder.
 - New setting: **Write a troubleshooting log** (off by default). It writes `troubleshooting.log` in the settings folder with only action types and error codes, never paths, arguments, web addresses or names, and stays under 1 MB.
 - A slow launch (a UAC prompt, a network folder that doesn't answer) no longer holds up the other keys or the tray menu. Pressing a key again while its action is still starting does nothing, instead of opening it again later.
 - If the settings file is locked for a moment when NerdLaunch reloads it, the keys keep working instead of all being turned off.

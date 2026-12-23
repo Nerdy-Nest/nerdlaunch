@@ -59,7 +59,7 @@ Use **Settings > Apps > Installed apps > NerdLaunch > Uninstall**. It removes th
 
 ## Build from source
 
-You need Windows, the [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0), and Visual Studio's "Desktop development with C++" workload (the tray agent is compiled with Native AOT).
+You need Windows, the [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0), and Visual Studio's "Desktop development with C++" workload (both programs are compiled with Native AOT).
 
 ```powershell
 git clone https://github.com/Nerdy-Nest/nerdlaunch
@@ -74,7 +74,9 @@ The app is then in `artifacts/publish/win-x64`. `scripts/package.ps1` makes the 
 Two small programs, so only a few MB stay in memory:
 
 - **`NerdLaunch.exe`**, the tray agent: always running, plain Win32 compiled with Native AOT, under 3 MB on disk and about 4 MB of memory. It registers your keys with `RegisterHotKey` and opens things with `ShellExecuteEx`, the same way Explorer does.
-- **`NerdLaunch.Settings.exe`**, the window: WinUI 3, runs only while it's open.
+- **`NerdLaunch.Settings.exe`**, the window: WinUI 3, also compiled with Native AOT, runs only while it's open.
+
+The installer is about 17 MB and the installed app about 70 MB, most of it WinUI itself. Because both programs are Native AOT, the install folder has no separate .NET runtime and none of .NET's networking libraries.
 
 The agent uses no packages. The settings app and tests use these:
 
@@ -84,7 +86,7 @@ The agent uses no packages. The settings app and tests use these:
 | CommunityToolkit.Mvvm | Settings app | Generates the property-changed and command boilerplate for view models. The built-in alternative is writing INotifyPropertyChanged by hand for every property. Microsoft-maintained, MIT, no dependencies on .NET 8+. |
 | xunit.v3 | Tests only | Unit tests for Core. Not shipped. It depends on the test platform's telemetry extension; set `TESTINGPLATFORM_TELEMETRY_OPTOUT=1` (CI does) to turn that off. |
 
-Every build runs a check that fails if any networking code or package appears ([scripts/check-no-network.ps1](scripts/check-no-network.ps1)).
+Every build runs a check that fails if any networking code or package appears, and if a networking library or WebView2 file ends up in the install folder ([scripts/check-no-network.ps1](scripts/check-no-network.ps1)). The WinUI package brings WebView2 along so that apps can show web pages; NerdLaunch never does, and leaves those files out.
 
 ## Security
 
