@@ -20,6 +20,10 @@ internal sealed class ConfigService
     {
         Loaded = _store.Load();
         FirstLoad = Loaded;
+
+        // Said when the window opens rather than after setting up a key.
+        CantWriteFolder = AppInfo.IsPortable && !_store.CanWrite();
+        SaveFailed = CantWriteFolder;
     }
 
     /// <summary>Raised after every load or save.</summary>
@@ -34,7 +38,12 @@ internal sealed class ConfigService
 
     public bool IsReadOnly => Loaded.IsReadOnly;
 
-    /// <summary>True when the last save failed.</summary>
+    /// <summary>
+    /// This portable copy is somewhere nothing can be saved, such as a read-only drive.
+    /// </summary>
+    public bool CantWriteFolder { get; }
+
+    /// <summary>True when the last save failed, or none can work.</summary>
     public bool SaveFailed { get; private set; }
 
     public static string AgentExePath => Path.Combine(AppContext.BaseDirectory, "NerdLaunch.exe");

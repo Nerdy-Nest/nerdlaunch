@@ -26,6 +26,24 @@ public sealed class ConfigStoreTests : IDisposable
     }
 
     [Fact]
+    public void CanWrite_MakesTheFolderAndLeavesNothingInIt()
+    {
+        Assert.True(new ConfigStore(_folder).CanWrite());
+        Assert.Empty(Directory.EnumerateFileSystemEntries(_folder));
+    }
+
+    [Fact]
+    public void CanWrite_WhenTheFolderCannotBeMade_IsFalse()
+    {
+        // A file where the folder should be.
+        Directory.CreateDirectory(_folder);
+        var notAFolder = Path.Combine(_folder, "file");
+        File.WriteAllText(notAFolder, "");
+
+        Assert.False(new ConfigStore(notAFolder).CanWrite());
+    }
+
+    [Fact]
     public void Save_ThenLoad_RoundTrips()
     {
         var store = new ConfigStore(_folder);

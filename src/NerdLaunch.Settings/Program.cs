@@ -2,6 +2,7 @@ using Microsoft.UI.Dispatching;
 using Microsoft.UI.Xaml;
 using Microsoft.Windows.AppLifecycle;
 using Microsoft.Windows.ApplicationModel.Resources;
+using NerdLaunch.Core;
 using static NerdLaunch.Windows.Interop.User32;
 
 namespace NerdLaunch.Settings;
@@ -12,8 +13,6 @@ namespace NerdLaunch.Settings;
 /// </summary>
 public static class Program
 {
-    private const string InstanceKey = "main";
-
     [STAThread]
     private static int Main()
     {
@@ -26,7 +25,7 @@ public static class Program
             return 1;
         }
 
-        var mainInstance = AppInstance.FindOrRegisterForKey(InstanceKey);
+        var mainInstance = AppInstance.FindOrRegisterForKey("main" + AppInfo.InstanceSuffix);
         if (!mainInstance.IsCurrent)
         {
             // Let the running copy take the foreground, then hand over and exit.

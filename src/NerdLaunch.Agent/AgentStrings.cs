@@ -29,6 +29,9 @@ internal static class AgentStrings
 
     public const string TooltipKeys = "NerdLaunch: {0} keys active";
 
+    /// <summary>Added for a portable copy, to tell it from an installed one.</summary>
+    public const string TooltipPortable = "{0} (portable)";
+
     // Notifications when an action fails
 
     public const string ActionFailedTitle = "{0} didn't open";
@@ -67,6 +70,10 @@ internal static class AgentStrings
 
     public const string KeysInUse = "{0} keys are already used by other apps. Open NerdLaunch to see which.";
 
+    public const string CantWriteTitle = "NerdLaunch can't save anything here";
+
+    public const string CantWrite = "Its folder can't be written to. Move the NerdLaunch folder somewhere you can change files, such as Documents.";
+
     // Message boxes
 
     public const string RunningElevated =
@@ -74,5 +81,6 @@ internal static class AgentStrings
         "Start it again without \"Run as administrator\".";
 
     public const string SettingsAppMissing =
-        "The NerdLaunch settings app couldn't be found. Reinstalling NerdLaunch will fix this.";
+        "The NerdLaunch settings app couldn't be found.\n\n" +
+        "If you started NerdLaunch from inside a zip file, extract the whole zip first. Otherwise, installing NerdLaunch again will fix this.";
 }

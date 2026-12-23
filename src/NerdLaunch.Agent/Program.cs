@@ -1,3 +1,4 @@
+using NerdLaunch.Core;
 using NerdLaunch.Windows;
 using static NerdLaunch.Windows.Interop.Ole32;
 using static NerdLaunch.Windows.Interop.User32;
@@ -6,8 +7,6 @@ namespace NerdLaunch.Agent;
 
 internal static class Program
 {
-    private const string MutexName = @"Local\NerdyNest.NerdLaunch.Agent";
-
     [STAThread]
     private static int Main()
     {
@@ -21,7 +20,7 @@ internal static class Program
         // initialised" (from [STAThread]) is fine, so the result isn't checked.
         _ = CoInitializeEx(0, COINIT_APARTMENTTHREADED | COINIT_DISABLE_OLE1DDE);
 
-        using var instance = SingleInstance.TryAcquire(MutexName);
+        using var instance = SingleInstance.TryAcquire(@"Local\NerdyNest.NerdLaunch.Agent" + AppInfo.InstanceSuffix);
         if (instance is null)
         {
             // Already running: starting the agent again only opens the settings app.

@@ -162,6 +162,25 @@ public sealed class ConfigStore
     }
 
     /// <summary>
+    /// Whether files can be written in the settings folder. Makes the folder if
+    /// it isn't there, and leaves no file behind.
+    /// </summary>
+    public bool CanWrite()
+    {
+        try
+        {
+            Directory.CreateDirectory(Folder);
+            var path = Path.Combine(Folder, Path.GetRandomFileName());
+            using var stream = new FileStream(path, FileMode.CreateNew, FileAccess.Write, FileShare.None, bufferSize: 1, FileOptions.DeleteOnClose);
+            return true;
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            return false;
+        }
+    }
+
+    /// <summary>
     /// The schemaVersion in the text, or 0 if it can't be found.
     /// </summary>
     private static int ReadSchemaVersion(string json)

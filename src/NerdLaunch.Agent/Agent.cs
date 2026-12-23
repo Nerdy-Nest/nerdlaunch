@@ -60,6 +60,12 @@ internal sealed class Agent : IDisposable
     {
         Load(isReload: false);
         NotifyAboutKeysInUse();
+
+        // A portable copy may be on a read-only drive or in a protected folder.
+        if (AppInfo.IsPortable && !_configStore.CanWrite())
+        {
+            _tray.Notify(AgentStrings.CantWriteTitle, AgentStrings.CantWrite);
+        }
     }
 
     /// <summary>
@@ -293,6 +299,11 @@ internal sealed class Agent : IDisposable
             : active == 0 ? AgentStrings.TooltipNoKeys
             : active == 1 ? AgentStrings.TooltipOneKey
             : Format(AgentStrings.TooltipKeys, active);
+
+        if (AppInfo.IsPortable)
+        {
+            tooltip = Format(AgentStrings.TooltipPortable, tooltip);
+        }
 
         _tray.SetState(paused, tooltip);
     }

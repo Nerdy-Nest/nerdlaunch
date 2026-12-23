@@ -1,5 +1,6 @@
 using System.Reflection;
 using CommunityToolkit.Mvvm.ComponentModel;
+using NerdLaunch.Core;
 using NerdLaunch.Core.Config;
 using NerdLaunch.Settings.Services;
 using NerdLaunch.Windows;
@@ -19,7 +20,7 @@ internal sealed partial class SettingsViewModel : ObservableObject
         _config = config;
 
         _loading = true;
-        StartWithWindows = StartupRegistration.IsEnabled();
+        StartWithWindows = StartupRegistration.IsEnabled(ConfigService.AgentExePath);
         NotifyOnError = config.Config.Settings.NotifyOnError;
         TroubleshootingLog = config.Config.Settings.TroubleshootingLog;
         ThemeIndex = (int)config.Config.Settings.Theme;
@@ -49,6 +50,10 @@ internal sealed partial class SettingsViewModel : ObservableObject
         Strings.Format("About_Version", typeof(SettingsViewModel).Assembly
             .GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion.Split('+')[0]);
 
+    public static bool IsPortable => AppInfo.IsPortable;
+
+    public static string PortableText => Strings.Format("About_Portable", AppInfo.SettingsFolder);
+
     public IReadOnlyList<KeyBinding> Bindings => _config.Config.Bindings;
 
     partial void OnStartWithWindowsChanged(bool value)
@@ -64,7 +69,7 @@ internal sealed partial class SettingsViewModel : ObservableObject
         }
         else
         {
-            StartupRegistration.Disable();
+            StartupRegistration.Disable(ConfigService.AgentExePath);
         }
 
         _config.Update(c => c.Settings.StartWithWindows = value, reloadAgent: false);
@@ -100,7 +105,17 @@ internal sealed partial class SettingsViewModel : ObservableObject
 
     public void OpenSettingsFolder()
     {
-        Directory.CreateDirectory(_config.Folder);
-        ShellLauncher.Open(_config.Folder);
+        var folder = _config.Folder;
+        try
+        {
+            Directory.CreateDirectory(folder);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            // It can't be made. Show the folder it would be in.
+            folder = Path.GetDirectoryName(folder)!;
+        }
+
+        ShellLauncher.Open(folder);
     }
 }

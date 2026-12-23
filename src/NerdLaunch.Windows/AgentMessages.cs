@@ -1,3 +1,4 @@
+using NerdLaunch.Core;
 using static NerdLaunch.Windows.Interop.User32;
 
 namespace NerdLaunch.Windows;
@@ -24,8 +25,11 @@ public enum AgentCommand
 /// </summary>
 public static class AgentMessages
 {
-    /// <summary>The window class of the agent's hidden window.</summary>
-    public const string WindowClassName = "NerdLaunch.Agent";
+    /// <summary>
+    /// The window class of the agent's hidden window. The installer looks for an
+    /// installed copy's by name.
+    /// </summary>
+    public static string WindowClassName { get; } = "NerdLaunch.Agent" + AppInfo.InstanceSuffix;
 
     public static uint ReloadMessage { get; } = RegisterWindowMessageW("NerdyNest.NerdLaunch.Reload");
 

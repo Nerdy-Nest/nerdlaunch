@@ -29,6 +29,10 @@
               <StackPanel Grid.Column="1" VerticalAlignment="Center">
                 <TextBlock x:Uid="Settings_StartWithWindows" />
                 <TextBlock x:Uid="Settings_StartWithWindowsDescription" Style="{StaticResource CardDescriptionStyle}" />
+                <TextBlock
+                    x:Uid="Settings_StartWithWindowsPortable"
+                    Style="{StaticResource CardDescriptionStyle}"
+                    Visibility="{x:Bind vm:SettingsViewModel.IsPortable}" />
               </StackPanel>
               <ToggleSwitch
                   x:Uid="Settings_StartWithWindowsSwitch"
@@ -182,6 +186,11 @@
             </Grid>
             <TextBlock x:Uid="About_Intro" TextWrapping="Wrap" />
             <TextBlock x:Uid="About_Privacy" TextWrapping="Wrap" />
+            <TextBlock
+                Text="{x:Bind vm:SettingsViewModel.PortableText}"
+                TextWrapping="Wrap"
+                Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                Visibility="{x:Bind vm:SettingsViewModel.IsPortable}" />
             <TextBlock x:Uid="About_Licence" TextWrapping="Wrap" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
             <HyperlinkButton
                 Margin="-12,-4,0,0"

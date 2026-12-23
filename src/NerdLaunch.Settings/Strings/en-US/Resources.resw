@@ -141,6 +141,13 @@ Start it again without "Run as administrator".</value>
   <data name="SaveFailed_Message" xml:space="preserve">
     <value>Check that the settings folder can be written to, then try again.</value>
   </data>
+  <data name="CantWrite_Title" xml:space="preserve">
+    <value>NerdLaunch can't save anything here</value>
+  </data>
+  <data name="CantWrite_Message" xml:space="preserve">
+    <value>{0} can't be written to, so changes to your keys and settings will be lost. Move the NerdLaunch folder somewhere you can change files, such as Documents, then open it again.</value>
+    <comment>{0} is a folder path.</comment>
+  </data>
   <data name="Empty_Title.Text" xml:space="preserve">
     <value>No keys yet</value>
   </data>
@@ -473,6 +480,9 @@ Start it again without "Run as administrator".</value>
   <data name="Settings_StartWithWindowsDescription.Text" xml:space="preserve">
     <value>Run NerdLaunch in the background when you sign in.</value>
   </data>
+  <data name="Settings_StartWithWindowsPortable.Text" xml:space="preserve">
+    <value>This saves this folder's location on this PC, in place of any other copy of NerdLaunch that starts with Windows. If you move the folder, turn it on again.</value>
+  </data>
   <data name="Settings_StartWithWindowsSwitch.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
     <value>Start with Windows</value>
   </data>
@@ -557,6 +567,10 @@ Start it again without "Run as administrator".</value>
   </data>
   <data name="About_Privacy.Text" xml:space="preserve">
     <value>NerdLaunch never connects to the internet. There’s no tracking, no account and no data collection. It only listens for the key combinations you set up, never anything else you type. Your settings stay in one file on this PC.</value>
+  </data>
+  <data name="About_Portable" xml:space="preserve">
+    <value>This is a portable copy. Your keys and settings are in {0}.</value>
+    <comment>{0} is a folder path.</comment>
   </data>
   <data name="About_Licence.Text" xml:space="preserve">
     <value>Free and open source under the MIT licence. Made by Nerdy Nest.</value>

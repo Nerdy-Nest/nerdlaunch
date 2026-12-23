@@ -17,8 +17,11 @@ public sealed partial class KeysPage : Page
         InitializeComponent();
 
         InvalidFileInfoBar.Title = Strings.Get("ConfigInvalid_Title");
-        SaveFailedInfoBar.Title = Strings.Get("SaveFailed_Title");
-        SaveFailedInfoBar.Message = Strings.Get("SaveFailed_Message");
+        // Stays open while nothing can be saved here.
+        var cantWrite = App.Config.CantWriteFolder;
+        SaveFailedInfoBar.IsClosable = !cantWrite;
+        SaveFailedInfoBar.Title = Strings.Get(cantWrite ? "CantWrite_Title" : "SaveFailed_Title");
+        SaveFailedInfoBar.Message = cantWrite ? Strings.Format("CantWrite_Message", App.Config.Folder) : Strings.Get("SaveFailed_Message");
     }
 
     internal KeysViewModel ViewModel { get; }
