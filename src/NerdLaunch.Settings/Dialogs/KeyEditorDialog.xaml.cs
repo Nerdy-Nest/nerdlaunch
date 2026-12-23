@@ -80,6 +80,9 @@ internal sealed partial class KeyEditorDialog : ContentDialog
         }
     }
 
+    // The app tile opens the same installed apps list as the Installed apps button.
+    private void OnAppTileClick(object sender, RoutedEventArgs e) => AppsFlyout.ShowAt(AppTile);
+
     private async void OnInstalledAppsOpening(object sender, object e) => await ViewModel.LoadAppsAsync();
 
     private void OnInstalledAppClick(object sender, ItemClickEventArgs e)

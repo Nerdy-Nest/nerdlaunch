@@ -6,21 +6,25 @@
     xmlns:vm="using:NerdLaunch.Settings.ViewModels"
     Title="{x:Bind ViewModel.Title}"
     DefaultButton="Primary"
+    FullSizeDesired="True"
     IsPrimaryButtonEnabled="{x:Bind ViewModel.CanSave, Mode=OneWay}"
     Closing="OnClosing">
 
   <ContentDialog.Resources>
-    <x:Double x:Key="ContentDialogMaxWidth">640</x:Double>
+    <x:Double x:Key="ContentDialogMaxWidth">720</x:Double>
+    <Style x:Key="EditorSectionHeaderStyle" TargetType="TextBlock" BasedOn="{StaticResource BodyStrongTextBlockStyle}">
+      <Setter Property="AutomationProperties.HeadingLevel" Value="Level2" />
+    </Style>
   </ContentDialog.Resources>
 
-  <!-- ContentDialog's own template doesn't scroll vertically, so the content
-       scrolls here. The right margin keeps fields clear of the scroll bar. -->
+  <!-- The dialog is as tall as the window, and this scrolls inside it.
+       The right margin keeps fields clear of the scroll bar. -->
   <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
-  <StackPanel MinWidth="440" Margin="0,0,16,0" Spacing="20">
+  <StackPanel MinWidth="520" Margin="0,4,16,8" Spacing="24">
 
     <!-- 1. Shortcut -->
     <StackPanel Spacing="8">
-      <TextBlock x:Uid="Editor_ShortcutHeader" Style="{StaticResource BodyStrongTextBlockStyle}" />
+      <TextBlock x:Uid="Editor_ShortcutHeader" Style="{StaticResource EditorSectionHeaderStyle}" />
       <Grid ColumnSpacing="8">
         <Grid.ColumnDefinitions>
           <ColumnDefinition Width="*" />
@@ -33,6 +37,7 @@
         <Button
             x:Uid="Editor_ClearShortcut"
             Grid.Column="1"
+            Width="44"
             VerticalAlignment="Stretch"
             IsEnabled="{x:Bind ViewModel.HasShortcut, Mode=OneWay}"
             Click="OnClearShortcutClick">
@@ -46,7 +51,10 @@
             Content="{x:Bind ViewModel.SuggestionText}"
             Click="OnUseSuggestionClick" />
       </StackPanel>
-      <ItemsControl IsTabStop="False" ItemsSource="{x:Bind ViewModel.ShortcutWarnings, Mode=OneWay}">
+      <ItemsControl
+          IsTabStop="False"
+          ItemsSource="{x:Bind ViewModel.ShortcutWarnings, Mode=OneWay}"
+          Visibility="{x:Bind ViewModel.HasShortcutWarnings, Mode=OneWay}">
         <ItemsControl.ItemTemplate>
           <DataTemplate x:DataType="x:String">
             <InfoBar
@@ -62,30 +70,60 @@
 
     <!-- 2. Action -->
     <StackPanel Spacing="12">
+      <TextBlock x:Uid="Editor_ActionLabel" Style="{StaticResource EditorSectionHeaderStyle}" />
+
       <!-- Plain radio buttons rather than a RadioButtons control, whose
            accessibility "select" fails for some items (seen with UI Automation).
            Tab enters the group once and the arrow keys move within it, as before. -->
-      <StackPanel Spacing="4">
-        <TextBlock x:Uid="Editor_ActionLabel" />
-        <Grid TabFocusNavigation="Once" XYFocusKeyboardNavigation="Enabled">
-          <Grid.ColumnDefinitions>
-            <ColumnDefinition Width="*" />
-            <ColumnDefinition Width="*" />
-            <ColumnDefinition Width="*" />
-            <ColumnDefinition Width="*" />
-          </Grid.ColumnDefinitions>
-          <RadioButton x:Uid="Editor_TypeApp" MinWidth="0" GroupName="ActionType" Tag="0" IsChecked="{x:Bind ViewModel.IsApp, Mode=OneWay}" Checked="OnTypeChecked" />
-          <RadioButton x:Uid="Editor_TypeFile" Grid.Column="1" MinWidth="0" GroupName="ActionType" Tag="1" IsChecked="{x:Bind ViewModel.IsFile, Mode=OneWay}" Checked="OnTypeChecked" />
-          <RadioButton x:Uid="Editor_TypeUrl" Grid.Column="2" MinWidth="0" GroupName="ActionType" Tag="2" IsChecked="{x:Bind ViewModel.IsUrl, Mode=OneWay}" Checked="OnTypeChecked" />
-          <RadioButton x:Uid="Editor_TypeCommand" Grid.Column="3" MinWidth="0" GroupName="ActionType" Tag="3" IsChecked="{x:Bind ViewModel.IsCommand, Mode=OneWay}" Checked="OnTypeChecked" />
-        </Grid>
-      </StackPanel>
+      <Grid TabFocusNavigation="Once" XYFocusKeyboardNavigation="Enabled">
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="*" />
+          <ColumnDefinition Width="*" />
+          <ColumnDefinition Width="*" />
+          <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+        <RadioButton x:Uid="Editor_TypeApp" MinWidth="0" GroupName="ActionType" Tag="0" IsChecked="{x:Bind ViewModel.IsApp, Mode=OneWay}" Checked="OnTypeChecked" />
+        <RadioButton x:Uid="Editor_TypeFile" Grid.Column="1" MinWidth="0" GroupName="ActionType" Tag="1" IsChecked="{x:Bind ViewModel.IsFile, Mode=OneWay}" Checked="OnTypeChecked" />
+        <RadioButton x:Uid="Editor_TypeUrl" Grid.Column="2" MinWidth="0" GroupName="ActionType" Tag="2" IsChecked="{x:Bind ViewModel.IsUrl, Mode=OneWay}" Checked="OnTypeChecked" />
+        <RadioButton x:Uid="Editor_TypeCommand" Grid.Column="3" MinWidth="0" GroupName="ActionType" Tag="3" IsChecked="{x:Bind ViewModel.IsCommand, Mode=OneWay}" Checked="OnTypeChecked" />
+      </Grid>
 
       <StackPanel Spacing="8">
+        <!-- A Start menu app: its icon and name. Click to choose another. -->
+        <StackPanel Spacing="8" Visibility="{x:Bind ViewModel.ShowAppTile, Mode=OneWay}">
+          <TextBlock Text="{x:Bind ViewModel.TargetHeader, Mode=OneWay}" />
+          <Button
+              x:Name="AppTile"
+              Padding="12,8"
+              HorizontalAlignment="Stretch"
+              HorizontalContentAlignment="Stretch"
+              AutomationProperties.Name="{x:Bind ViewModel.AppTileName, Mode=OneWay}"
+              ToolTipService.ToolTip="{x:Bind ViewModel.Target, Mode=OneWay}"
+              Click="OnAppTileClick">
+            <Grid ColumnSpacing="12">
+              <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+              </Grid.ColumnDefinitions>
+              <Image Width="32" Height="32" VerticalAlignment="Center" Source="{x:Bind ViewModel.InstalledAppIcon, Mode=OneWay}" />
+              <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                <TextBlock Text="{x:Bind ViewModel.InstalledAppName, Mode=OneWay}" Style="{StaticResource BodyStrongTextBlockStyle}" TextTrimming="CharacterEllipsis" />
+                <TextBlock x:Uid="Editor_InstalledAppCaption" Style="{StaticResource CardDescriptionStyle}" />
+              </StackPanel>
+              <StackPanel Grid.Column="2" VerticalAlignment="Center" Orientation="Horizontal" Spacing="8">
+                <TextBlock x:Uid="Editor_ChangeApp" Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" />
+                <FontIcon FontSize="12" Glyph="&#xE70D;" Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" />
+              </StackPanel>
+            </Grid>
+          </Button>
+        </StackPanel>
+
         <TextBox
             Header="{x:Bind ViewModel.TargetHeader, Mode=OneWay}"
             PlaceholderText="{x:Bind ViewModel.TargetPlaceholder, Mode=OneWay}"
-            Text="{x:Bind ViewModel.Target, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+            Text="{x:Bind ViewModel.Target, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+            Visibility="{x:Bind ViewModel.ShowTargetBox, Mode=OneWay}" />
         <TextBlock
             Text="{x:Bind ViewModel.TargetError, Mode=OneWay}"
             Visibility="{x:Bind ViewModel.HasTargetError, Mode=OneWay}"
@@ -96,7 +134,7 @@
 
         <StackPanel Orientation="Horizontal" Spacing="8" Visibility="{x:Bind ViewModel.IsApp, Mode=OneWay}">
           <Button x:Uid="Editor_BrowseApp" Click="OnBrowseAppClick" />
-          <Button x:Uid="Editor_InstalledApps">
+          <Button x:Uid="Editor_InstalledApps" Visibility="{x:Bind ViewModel.ShowTargetBox, Mode=OneWay}">
             <Button.Flyout>
               <Flyout x:Name="AppsFlyout" Placement="Bottom" Opening="OnInstalledAppsOpening">
                 <Grid Width="320" Height="380" RowSpacing="8">
@@ -189,7 +227,15 @@
 
     <!-- 5. Test -->
     <StackPanel Orientation="Horizontal" Spacing="12">
-      <Button x:Uid="Editor_Test" IsEnabled="{x:Bind ViewModel.CanTest, Mode=OneWay}" Click="OnTestClick" />
+      <Button
+          IsEnabled="{x:Bind ViewModel.CanTest, Mode=OneWay}"
+          AutomationProperties.Name="{x:Bind TestText.Text}"
+          Click="OnTestClick">
+        <StackPanel Orientation="Horizontal" Spacing="8">
+          <FontIcon FontSize="14" Glyph="&#xE768;" />
+          <TextBlock x:Name="TestText" x:Uid="Editor_Test" />
+        </StackPanel>
+      </Button>
       <TextBlock
           VerticalAlignment="Center"
           Text="{x:Bind ViewModel.TestResult, Mode=OneWay}"

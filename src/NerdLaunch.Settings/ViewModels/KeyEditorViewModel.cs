@@ -14,6 +14,8 @@ namespace NerdLaunch.Settings.ViewModels;
 /// </summary>
 internal sealed partial class KeyEditorViewModel : ObservableObject
 {
+    private const string AppsFolderPrefix = @"shell:AppsFolder\";
+
     private readonly KeyBinding _original;
     private readonly IReadOnlyList<KeyBinding> _allBindings;
     private List<InstalledAppItem>? _allApps;
@@ -35,6 +37,13 @@ internal sealed partial class KeyEditorViewModel : ObservableObject
         IfRunningIndex = action.IfRunning == IfRunning.Switch || IsNew ? 0 : 1;
         Name = _original.Name;
 
+        // A Start menu app is shown by its icon and name, not its id. If
+        // Windows no longer knows the app, the id stays visible in the box.
+        if (IsApp && IsStartMenuApp(Target) && InstalledApps.GetName(Target) is { } appName)
+        {
+            ShowInstalledApp(appName);
+        }
+
         SuggestedShortcut = ShortcutChecks.NextSuggestion(allBindings.Where(b => b.Id != _original.Id));
         Validate();
     }
@@ -52,7 +61,10 @@ internal sealed partial class KeyEditorViewModel : ObservableObject
     public bool HasShortcut => Shortcut is not null;
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasShortcutWarnings))]
     public partial IReadOnlyList<string> ShortcutWarnings { get; private set; } = [];
+
+    public bool HasShortcutWarnings => ShortcutWarnings.Count > 0;
 
     public Shortcut? SuggestedShortcut { get; }
 
@@ -64,7 +76,7 @@ internal sealed partial class KeyEditorViewModel : ObservableObject
 
     /// <summary>The selected <see cref="ActionType"/>, as an index for RadioButtons.</summary>
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(IsApp), nameof(IsFile), nameof(IsUrl), nameof(IsCommand), nameof(ShowArguments), nameof(ShowMoreOptions), nameof(TargetHeader), nameof(TargetPlaceholder))]
+    [NotifyPropertyChangedFor(nameof(IsApp), nameof(IsFile), nameof(IsUrl), nameof(IsCommand), nameof(ShowArguments), nameof(ShowMoreOptions), nameof(TargetHeader), nameof(TargetPlaceholder), nameof(ShowAppTile), nameof(ShowTargetBox))]
     public partial int TypeIndex { get; set; }
 
     public ActionType Type => (ActionType)TypeIndex;
@@ -87,6 +99,28 @@ internal sealed partial class KeyEditorViewModel : ObservableObject
 
     [ObservableProperty]
     public partial string Target { get; set; } = "";
+
+    /// <summary>
+    /// True when the target is a Start menu app chosen from the list (or saved
+    /// that way), so it is shown by its icon and name instead of its id.
+    /// </summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ShowAppTile), nameof(ShowTargetBox))]
+    public partial bool IsInstalledApp { get; private set; }
+
+    public bool ShowAppTile => IsApp && IsInstalledApp;
+
+    public bool ShowTargetBox => !ShowAppTile;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(AppTileName))]
+    public partial string InstalledAppName { get; private set; } = "";
+
+    [ObservableProperty]
+    public partial ImageSource? InstalledAppIcon { get; private set; }
+
+    /// <summary>"Calculator, from the Start menu. Choose another app", for screen readers.</summary>
+    public string AppTileName => Strings.Format("Editor_AppTileName", InstalledAppName);
 
     [ObservableProperty]
     public partial string Arguments { get; set; } = "";
@@ -179,6 +213,7 @@ internal sealed partial class KeyEditorViewModel : ObservableObject
     public void UseInstalledApp(InstalledAppItem app)
     {
         Target = app.Target;
+        ShowInstalledApp(app.Name);
         if (string.IsNullOrWhiteSpace(Name))
         {
             Name = app.Name;
@@ -218,7 +253,17 @@ internal sealed partial class KeyEditorViewModel : ObservableObject
 
     partial void OnTypeIndexChanged(int value) => Validate();
 
-    partial void OnTargetChanged(string value) => Validate();
+    partial void OnTargetChanged(string value)
+    {
+        // Any other target (a path from Browse, or a file chosen as another
+        // type) goes back to showing the editable box.
+        if (!IsStartMenuApp(value))
+        {
+            IsInstalledApp = false;
+        }
+
+        Validate();
+    }
 
     partial void OnArgumentsChanged(string value) => Validate();
 
@@ -242,9 +287,22 @@ internal sealed partial class KeyEditorViewModel : ObservableObject
 
         CanTest = !problems.Any(p => p.Path.Contains(".action.", StringComparison.Ordinal));
         CanSave = Shortcut is not null && problems.Count == 0;
-        NamePlaceholder = string.IsNullOrWhiteSpace(binding.Action.Target) ? Strings.Get("Editor_NameOptional") : binding.Action.TargetName;
+        NamePlaceholder = string.IsNullOrWhiteSpace(binding.Action.Target) ? Strings.Get("Editor_NameOptional")
+            : ShowAppTile ? InstalledAppName
+            : binding.Action.TargetName;
         TestResult = null;
     }
+
+    private void ShowInstalledApp(string name)
+    {
+        InstalledAppName = name;
+        InstalledAppIcon = IconCache.For(new LaunchAction { Type = ActionType.App, Target = Target });
+        IsInstalledApp = true;
+        Validate();
+    }
+
+    private static bool IsStartMenuApp(string target) =>
+        target.Trim().StartsWith(AppsFolderPrefix, StringComparison.OrdinalIgnoreCase);
 
     private static string DescribeWarning(ShortcutWarning warning) => warning.Kind switch
     {

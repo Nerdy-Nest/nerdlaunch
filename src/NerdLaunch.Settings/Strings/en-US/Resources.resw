@@ -331,6 +331,18 @@ Start it again without "Run as administrator".</value>
   <data name="Editor_InstalledAppsLoading.Text" xml:space="preserve">
     <value>Loading apps…</value>
   </data>
+  <data name="Editor_InstalledAppCaption.Text" xml:space="preserve">
+    <value>From the Start menu</value>
+    <comment>Under the name of an app chosen from the installed apps list.</comment>
+  </data>
+  <data name="Editor_ChangeApp.Text" xml:space="preserve">
+    <value>Change</value>
+    <comment>On the chosen app; opens the installed apps list to pick another.</comment>
+  </data>
+  <data name="Editor_AppTileName" xml:space="preserve">
+    <value>{0}, from the Start menu. Choose another app</value>
+    <comment>Read by screen readers for the chosen app. {0} is the app name.</comment>
+  </data>
   <data name="Editor_ChooseFile.Content" xml:space="preserve">
     <value>Choose file…</value>
   </data>
@@ -379,7 +391,7 @@ Start it again without "Run as administrator".</value>
   <data name="Editor_IfRunningNew.Content" xml:space="preserve">
     <value>Start another</value>
   </data>
-  <data name="Editor_Test.Content" xml:space="preserve">
+  <data name="Editor_Test.Text" xml:space="preserve">
     <value>Test</value>
   </data>
   <data name="Test_Worked" xml:space="preserve">
