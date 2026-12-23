@@ -138,6 +138,9 @@ internal sealed unsafe class TrayWindow : IDisposable
             case WM_HOTKEY:
                 _agent.OnHotkey((int)wParam);
                 return true;
+            case ActionWorker.DoneMessage:
+                _agent.OnActionsDone();
+                return true;
             case WM_TIMER:
                 _agent.OnTimer((nuint)wParam);
                 return true;

@@ -42,7 +42,8 @@ public static unsafe class WindowSwitcher
             ShowWindow(search.Found, SW_RESTORE);
         }
 
-        // Allowed because the agent is handling a hotkey the user just pressed.
+        // Allowed because this process just received the hotkey the user pressed.
+        // Windows grants that to the process, so it works from any of its threads.
         return SetForegroundWindow(search.Found);
     }
 

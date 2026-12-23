@@ -12,7 +12,8 @@ namespace NerdLaunch.Agent;
 /// <summary>
 /// What the agent does: loads config.json, registers a hotkey for each enabled
 /// binding, runs the action when one is pressed, and writes status.json for the
-/// settings app. Everything runs on the agent's one UI thread.
+/// settings app. Everything here runs on the agent's UI thread; only the
+/// actions themselves run on the <see cref="ActionWorker"/> thread.
 /// </summary>
 internal sealed class Agent : IDisposable
 {
@@ -35,6 +36,11 @@ internal sealed class Agent : IDisposable
     // The last failure of each binding's action, kept until it next runs fine.
     private readonly Dictionary<Guid, ActionError> _lastErrors = [];
 
+    // Bindings whose action the worker hasn't finished yet.
+    private readonly HashSet<Guid> _launching = [];
+
+    private readonly ActionWorker _worker;
+
     private ConfigLoadResult _loaded = new(ConfigLoadStatus.NotFound, new AppConfig(), []);
     private AgentStatus _status = new();
     private bool _suspended;
@@ -43,6 +49,7 @@ internal sealed class Agent : IDisposable
     {
         _hwnd = hwnd;
         _tray = tray;
+        _worker = new ActionWorker(hwnd);
     }
 
     public bool IsPaused => _loaded.Config.Settings.Paused;
@@ -58,29 +65,45 @@ internal sealed class Agent : IDisposable
     /// </summary>
     public void Reload() => Load(isReload: true);
 
+    /// <summary>
+    /// Hands the binding's action to the worker thread. A press while that
+    /// binding's last press is still launching is dropped, so presses made
+    /// during a slow launch don't all open at once when it finishes.
+    /// </summary>
     public void OnHotkey(int id)
     {
-        if (!_registered.TryGetValue(id, out var binding))
+        if (_registered.TryGetValue(id, out var binding) && _launching.Add(binding.Id))
         {
-            return;
+            _worker.Run(new Launch(binding.Id, binding.DisplayName, binding.Action));
         }
+    }
 
-        var error = ActionRunner.Run(binding.Action);
-        if (error is null)
+    /// <summary>
+    /// Reports the actions the worker has run: clears or records each
+    /// binding's last error, and notifies about failures.
+    /// </summary>
+    public void OnActionsDone()
+    {
+        foreach (var launch in _worker.TakeFinished())
         {
-            if (_lastErrors.Remove(binding.Id))
+            _launching.Remove(launch.BindingId);
+
+            if (launch.Error is not { } error)
             {
-                UpdateBindingError(binding.Id, null);
+                if (_lastErrors.Remove(launch.BindingId))
+                {
+                    UpdateBindingError(launch.BindingId, null);
+                }
+
+                continue;
             }
 
-            return;
-        }
-
-        _lastErrors[binding.Id] = error;
-        UpdateBindingError(binding.Id, error);
-        if (_loaded.Config.Settings.NotifyOnError)
-        {
-            _tray.Notify(Format(AgentStrings.ActionFailedTitle, binding.DisplayName), Describe(error));
+            _lastErrors[launch.BindingId] = error;
+            UpdateBindingError(launch.BindingId, error);
+            if (_loaded.Config.Settings.NotifyOnError)
+            {
+                _tray.Notify(Format(AgentStrings.ActionFailedTitle, launch.Name), Describe(error));
+            }
         }
     }
 
@@ -136,6 +159,7 @@ internal sealed class Agent : IDisposable
 
     public void Dispose()
     {
+        _worker.Dispose();
         KillTimer(_hwnd, SuspendTimerId);
         UnregisterAll();
     }
