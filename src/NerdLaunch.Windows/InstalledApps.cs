@@ -86,6 +86,32 @@ public static unsafe class InstalledApps
         return apps;
     }
 
+    /// <summary>
+    /// The Start menu name of one app ("Calculator" for
+    /// "shell:AppsFolder\Microsoft.WindowsCalculator_8wekyb3d8bbwe!App"),
+    /// or null if Windows doesn't know it (it was uninstalled).
+    /// </summary>
+    public static string? GetName(string target)
+    {
+        ArgumentNullException.ThrowIfNull(target);
+
+        var item = CreateItem(target.Trim());
+        if (item is null)
+        {
+            return null;
+        }
+
+        try
+        {
+            var name = GetDisplayName(item, SIGDN_NORMALDISPLAY);
+            return name.Length > 0 ? name : null;
+        }
+        finally
+        {
+            ((ComObject)(object)item).FinalRelease();
+        }
+    }
+
     private static IShellItem? CreateItem(string parsingName)
     {
         var iid = IID_IShellItem;
