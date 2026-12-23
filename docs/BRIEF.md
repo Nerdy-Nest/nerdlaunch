@@ -20,7 +20,7 @@ Every decision in the build should trace back to these five rules. When in doubt
 1. **Private by construction.** The app makes no network connections at all: no telemetry, analytics, crash reporting, update pings or remote config. Nothing leaves the PC.
 2. **Sees only what it needs.** Global hotkeys use the Win32 `RegisterHotKey` API, so the app is told only about the combinations the user registered. No low-level keyboard hook, so it can never see other typing.
 3. **Small and readable.** Few dependencies, plain code, no clever abstractions. Someone who knows C# should be able to read the whole codebase in an afternoon and check the claims above.
-4. **Native Windows look.** WinUI 3 with Fluent controls, Mica backdrop, system light/dark theme and accent colour. It should look like a built-in Windows 11 Settings page, not a web page in a window.
+4. **Native Windows look.** WinUI 3 with Fluent controls, Mica backdrop, system light/dark theme and accent colour. It should look like a calm, modern Windows 11 app (a fixed sidebar and clean cards), not a web page in a window.
 5. **No surprises.** Runs as the normal user (never asks for admin), starts only if the user enables it, stores settings in one human-readable JSON file, and uninstalls cleanly.
 
 ## Technology and dependencies
@@ -110,33 +110,36 @@ Version 1 is a launcher and nothing more: bindings, the four action types, tray,
 
 ## UI and UX
 
-The app should feel like a page from Windows 11 Settings: Mica window, left navigation, cards with a title, a quiet description and one control on the right. Use only built-in WinUI 3 controls, theme resources and Segoe Fluent Icons; no custom colours, fonts or images apart from the app icon.
+The app should feel calm and modern, in the Windows 11 style: a Mica window with a fixed sidebar, a lighter content layer, and cards with 8 px corners, a hairline stroke, a semi-bold title, quiet secondary text and plenty of space. Use only built-in WinUI 3 controls, theme resources and Segoe Fluent Icons; no custom colours, fonts or images apart from the app icon. The accent colour is always the one set in Windows.
 
 **Window**
 
-- Custom title bar (`ExtendsContentIntoTitleBar`) with the app icon and name, Mica backdrop, default 960 × 640, minimum 640 × 480. Remember size and position.
-- `NavigationView`, left pane: **Keys** and **Settings** (Settings in the footer, as Windows does).
+- Custom title bar (`ExtendsContentIntoTitleBar`), Mica backdrop, default 1000 × 700, minimum 640 × 480. Remember size and position.
+- A fixed sidebar (no hamburger button): the app icon and name at the top, then **Keys** and **Settings**, the selected one a rounded pill tinted with the accent colour. At the bottom, NerdLaunch's status: "Running" with "5 keys active", "Paused" or "Not running". Below 820 px wide the sidebar keeps only the icons, with the names as tooltips.
+- The page title sits in the title bar row at the top left of the content; the minimise, maximise and close buttons stay on the right and follow the app's theme.
 
 **Keys page**
 
-- Page title "Keys", then a command row: **Add key** (accent button), **Pause all** (toggle button), and a short status line ("6 keys active" / "Paused").
-- One card per binding, in the user's order: target icon · name · action summary in secondary text ("Opens Spotify", "Runs backup.ps1") · the shortcut drawn as key caps (`Ctrl` `Alt` `F13`, like Windows shortcut hints) · an on/off `ToggleSwitch` · a `…` menu with Edit, Duplicate, Move up, Move down, Delete. Clicking the card opens Edit.
+- A slim summary card: how many keys are **Active**, **Turned off** and **Need attention**, as large numbers. Not a dashboard; nothing else goes in it.
+- Then a command row: **Add key** (accent button) and **Pause all** (toggle button).
+- One card per binding, in the user's order: target icon in a rounded tile · name (semi-bold) · action summary in secondary text ("Opens Spotify", "Runs backup.ps1") · the shortcut drawn as key caps (`Ctrl` `Alt` `F13`, like Windows shortcut hints) · an on/off `ToggleSwitch` · a `…` menu with Edit, Duplicate, Move up, Move down, Delete. Clicking the card opens Edit.
 - A card whose shortcut couldn't be registered or whose target is missing shows a small warning icon and the reason on the card.
 - Empty state: "No keys yet", one line on how it works, **Add key**, and a link "Set up your macropad in Custom Drive" (opens the default browser; the app itself still makes no connection).
 
-**Add / edit key** (a `ContentDialog`)
+**Add / edit key** (a `ContentDialog` as tall as the window, so nothing is cut off; the fields scroll inside it)
 
 1. **Shortcut:** a box that says "Press the key on your macropad". It records the next combination pressed while it has focus and shows it as key caps, with a clear button. Inline warnings for conflicts with other bindings or common Windows shortcuts.
-2. **Action:** `RadioButtons` for App, File or folder, Website, Command. The fields below change with the choice (picker button, path or URL box, arguments).
+2. **Action:** radio buttons for App, File or folder, Website, Command. The fields below change with the choice (picker button, path or URL box, arguments). An app from the Start menu shows as its icon and name, with **Change** to pick another, instead of its `shell:AppsFolder` id; an `.exe` or `.lnk` stays an editable path.
 3. **Name:** optional; defaults to the target's name.
 4. **More options** (`Expander`, closed by default): start folder, run as administrator, hide window (Command), if already open (App).
 5. **Test** button runs the action once, then **Save** and **Cancel**.
 
 **Settings page**
 
-- Start with Windows (toggle) · Notify me when an action fails (toggle) · App theme: Use system setting / Light / Dark.
-- Backup: Export keys… · Import keys… · Open settings folder.
-- About (expander): version, MIT licence, link to the GitHub repo, and the line "This app never connects to the internet. Your keys and settings stay on this PC."
+- Settings are grouped into cards, one row per setting (icon, title, description, control on the right) with a hairline between rows.
+- **General:** Start with Windows (toggle) · Notify me when an action fails (toggle) · App theme: Use system setting / Light / Dark · Write a troubleshooting log (toggle).
+- **Backup:** Export keys… · Import keys… · Open settings folder.
+- **About** card: version, MIT licence, link to the GitHub repo, and the line "This app never connects to the internet. Your keys and settings stay on this PC."
 
 **Tray**
 
