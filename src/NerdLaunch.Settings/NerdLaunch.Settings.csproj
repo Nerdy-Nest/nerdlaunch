@@ -48,4 +48,7 @@
     <ProjectReference Include="..\NerdLaunch.Windows\NerdLaunch.Windows.csproj" />
   </ItemGroup>
 
+  <!-- Leaves the WinUI package's web browser files out of what ships. -->
+  <Import Project="LeaveOutWebBrowser.targets" />
+
 </Project>

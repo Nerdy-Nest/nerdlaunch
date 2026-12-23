@@ -1,0 +1,20 @@
+<Project>
+
+  <!--
+    The WinUI package brings WebView2 along so that apps can show web pages, and map.html for
+    MapControl, which loads it into a WebView2. NerdLaunch never creates either control and
+    runs without these files, so they are left out of the publish folder (the build output
+    keeps them). The generated app manifest still names Microsoft.Web.WebView2.Core.dll;
+    Windows only looks for that file if a WebView2 is created.
+
+    This file names WebView2 only to remove it, so scripts/check-no-network.ps1 skips it in
+    its source check, and its publish-folder check fails if any of these files come back.
+  -->
+  <Target Name="LeaveOutWebView2" AfterTargets="ComputeResolvedFilesToPublishList">
+    <ItemGroup>
+      <_WebView2File Include="@(ResolvedFileToPublish)" Condition="'%(Filename)%(Extension)' == 'WebView2Loader.dll' or '%(Filename)%(Extension)' == 'Microsoft.Web.WebView2.Core.dll' or '%(Filename)%(Extension)' == 'map.html'" />
+      <ResolvedFileToPublish Remove="@(_WebView2File)" />
+    </ItemGroup>
+  </Target>
+
+</Project>

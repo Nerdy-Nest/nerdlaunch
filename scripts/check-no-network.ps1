@@ -2,17 +2,18 @@
 # `dotnet restore`, because it also reads the restored package list.
 #
 # 1. Source (C#, XAML, project files) must not mention networking APIs or WebView2.
+#    src/NerdLaunch.Settings/LeaveOutWebBrowser.targets is skipped: it names
+#    WebView2's files only to leave them out of the publish folder.
 # 2. Only the packages listed in $allowedPackages may be referenced directly,
 #    and the agent may not reference any.
 # 3. No package restored for the shipped programs (src/, including indirect
 #    packages) may be a networking or telemetry package.
 #    The one exception is Microsoft.Web.WebView2: the WinUI package depends on it
 #    so that apps *can* host a WebView2 control. NerdLaunch never creates one,
-#    which check 1 enforces.
+#    which check 1 enforces, and its files are left out of the publish folder.
 #    The test project isn't shipped and is left out of this check: xunit.v3
 #    depends on the test platform's telemetry extension. CI turns that off with
 #    TESTINGPLATFORM_TELEMETRY_OPTOUT.
-
 $ErrorActionPreference = 'Stop'
 
 $root = Split-Path $PSScriptRoot -Parent
@@ -27,9 +28,12 @@ $allowedPackages = @(
 $forbiddenPackage = '^(System\.Net\.|Microsoft\.Extensions\.Http|.*HttpClient|.*WebSocket|.*Telemetry|.*ApplicationInsights|.*Sentry|.*AppCenter)'
 $allowedIndirectPackages = @('Microsoft.Web.WebView2')
 
+# Names WebView2's files only to leave them out of the publish folder.
+$webViewExclusion = (Get-Item (Join-Path $root 'src/NerdLaunch.Settings/LeaveOutWebBrowser.targets')).FullName
+
 $codeFolders = @('src', 'tests') | ForEach-Object { Join-Path $root $_ }
 $sourceFiles = Get-ChildItem $codeFolders -Recurse -File -Include *.cs, *.xaml, *.csproj, *.props, *.targets |
-    Where-Object { $_.FullName -notmatch '[\\/](bin|obj)[\\/]' }
+    Where-Object { $_.FullName -notmatch '[\\/](bin|obj)[\\/]' -and $_.FullName -ne $webViewExclusion }
 $sourceFiles += Get-Item (Join-Path $root 'Directory.Build.props')
 
 # 1. Source
