@@ -115,8 +115,10 @@ The app should feel calm and modern, in the Windows 11 style: a Mica window with
 **Window**
 
 - Custom title bar (`ExtendsContentIntoTitleBar`), Mica backdrop, default 1000 × 700, minimum 640 × 480. Remember size and position.
-- A fixed sidebar (no hamburger button): the app icon and name at the top, then **Keys** and **Settings**, the selected one a rounded pill tinted with the accent colour. At the bottom, NerdLaunch's status: "Running" with "5 keys active", "Paused" or "Not running". Below 820 px wide the sidebar keeps only the icons, with the names as tooltips.
-- The page title sits in the title bar row at the top left of the content; the minimise, maximise and close buttons stay on the right and follow the app's theme.
+- The page is one lighter rounded panel (8 px corners) floating on the Mica backdrop with an 8 px gap above, below and to its right. The sidebar sits directly on the backdrop.
+- Spacing is always 4, 8, 12, 16 or 24 px: cards start 12 px from the panel's edges with 12 px between them (8 px in the list of keys), and have 16 px inside. Icons are 20 px, 16 px in buttons and labels, 12 px for small marks.
+- A fixed sidebar (no hamburger button): the app icon and name at the top, then **Keys** and **Settings**, the selected one a rounded tile (40 px tall, 8 px corners) tinted with the accent colour. At the bottom, NerdLaunch's status: "Running" with "5 keys active", "Paused" or "Not running". It is 192 px wide; below a window width of 820 px it shrinks to a 68 px rail of icons, with the names as tooltips.
+- The panel's first row (64 px, taller with larger text) is the header: the page title on the left, lined up with the cards, and the minimise, maximise and close buttons on the right, on the same line. The app draws these as three rounded 36 × 40 px buttons, 2 px apart, and gives their places to Windows with `InputNonClientPointerSource`, so clicks, dragging, the system menu and the snap layouts are still Windows' own.
 
 **Keys page**
 
@@ -126,7 +128,7 @@ The app should feel calm and modern, in the Windows 11 style: a Mica window with
 - A card whose shortcut couldn't be registered or whose target is missing shows a small warning icon and the reason on the card.
 - Empty state: "No keys yet", one line on how it works, **Add key**, and a link "Set up your macropad in Custom Drive" (opens the default browser; the app itself still makes no connection).
 
-**Add / edit key** (a `ContentDialog` as tall as the window, so nothing is cut off; the fields scroll inside it)
+**Add / edit key** (a `ContentDialog` that fills the window below the title bar, up to 756 px tall, so it never covers the window's buttons; the fields scroll inside it)
 
 1. **Shortcut:** a box that says "Press the key on your macropad". It records the next combination pressed while it has focus and shows it as key caps, with a clear button. Inline warnings for conflicts with other bindings or common Windows shortcuts.
 2. **Action:** radio buttons for App, File or folder, Website, Command. The fields below change with the choice (picker button, path or URL box, arguments). An app from the Start menu shows as its icon and name, with **Change** to pick another, instead of its `shell:AppsFolder` id; an `.exe` or `.lnk` stays an editable path.
