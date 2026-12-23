@@ -22,6 +22,22 @@
 Start it again without "Run as administrator".</value>
     <comment>Shown when the app is started with administrator rights, then the app closes.</comment>
   </data>
+  <data name="Caption_Minimize.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Minimize</value>
+    <comment>Read by screen readers for the window's minimize button.</comment>
+  </data>
+  <data name="Caption_Maximize" xml:space="preserve">
+    <value>Maximize</value>
+    <comment>Read by screen readers for the window's maximize button.</comment>
+  </data>
+  <data name="Caption_Restore" xml:space="preserve">
+    <value>Restore</value>
+    <comment>The maximize button's name while the window is maximized.</comment>
+  </data>
+  <data name="Caption_Close.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Close</value>
+    <comment>Read by screen readers for the window's close button.</comment>
+  </data>
   <data name="NavList.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
     <value>Pages</value>
     <comment>Read by screen readers for the list of pages in the sidebar.</comment>

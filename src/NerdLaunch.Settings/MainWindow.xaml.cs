@@ -1,4 +1,3 @@
-using Microsoft.UI;
 using Microsoft.UI.Dispatching;
 using Microsoft.UI.Windowing;
 using Microsoft.UI.Xaml;
@@ -8,8 +7,6 @@ using NerdLaunch.Settings.Pages;
 using NerdLaunch.Settings.Services;
 using NerdLaunch.Settings.ViewModels;
 using Windows.Graphics;
-using Windows.UI;
-using Windows.UI.ViewManagement;
 using static NerdLaunch.Windows.Interop.User32;
 
 namespace NerdLaunch.Settings;
@@ -23,8 +20,8 @@ public sealed partial class MainWindow : Window
 
     // Below this width the sidebar shows only icons, so the keys have room.
     private const double CompactBelowWidth = 820;
-    private const double SidebarWidth = 208;
-    private const double CompactSidebarWidth = 64;
+    private const double SidebarWidth = 192;
+    private const double CompactSidebarWidth = 68;
 
     private readonly DispatcherQueueTimer _statusTimer;
     private bool? _isCompact;
@@ -37,7 +34,9 @@ public sealed partial class MainWindow : Window
         AppNameText.Text = Title;
         ExtendsContentIntoTitleBar = true;
         SetTitleBar(DragRegion);
-        AppWindow.TitleBar.PreferredHeightOption = TitleBarHeightOption.Tall;
+        // The window's buttons are drawn in the page's header row instead of Windows' own.
+        AppWindow.TitleBar.PreferredHeightOption = TitleBarHeightOption.Collapsed;
+        Caption.Attach(this);
         AppWindow.SetIcon(Path.Combine(AppContext.BaseDirectory, "Assets", "nerdlaunch.ico"));
 
         // AppWindow sizes are in physical pixels, so scale the effective-pixel sizes.
@@ -51,7 +50,6 @@ public sealed partial class MainWindow : Window
 
         RestoreBounds(App.Config.Config.Settings.Window);
         ApplyTheme(App.Config.Config.Settings.Theme);
-        Root.ActualThemeChanged += (_, _) => UpdateCaptionButtons();
         AppWindow.Closing += OnClosing;
 
         // status.json changes when the agent registers hotkeys or an action
@@ -77,7 +75,7 @@ public sealed partial class MainWindow : Window
     }
 
     /// <summary>
-    /// Light, dark or the Windows setting, for the content and the title bar buttons.
+    /// Light, dark or the Windows setting, for the content and the window frame.
     /// </summary>
     public void ApplyTheme(AppTheme theme)
     {
@@ -97,41 +95,6 @@ public sealed partial class MainWindow : Window
             AppTheme.Dark => TitleBarTheme.Dark,
             _ => TitleBarTheme.UseDefaultAppMode,
         };
-        UpdateCaptionButtons();
-    }
-
-    /// <summary>
-    /// With the content drawn under the title bar, the minimise, maximise and
-    /// close buttons keep light-on-dark glyphs whatever the theme, so give them
-    /// the theme's own text and hover colours. High contrast keeps the system's.
-    /// </summary>
-    private void UpdateCaptionButtons()
-    {
-        var titleBar = AppWindow.TitleBar;
-        titleBar.ButtonBackgroundColor = Colors.Transparent;
-        titleBar.ButtonInactiveBackgroundColor = Colors.Transparent;
-
-        if (new AccessibilitySettings().HighContrast)
-        {
-            titleBar.ButtonForegroundColor = null;
-            titleBar.ButtonHoverForegroundColor = null;
-            titleBar.ButtonHoverBackgroundColor = null;
-            titleBar.ButtonPressedForegroundColor = null;
-            titleBar.ButtonPressedBackgroundColor = null;
-            titleBar.ButtonInactiveForegroundColor = null;
-            return;
-        }
-
-        // Fluent's TextFillColorPrimary, SubtleFillColorSecondary/Tertiary and
-        // TextFillColorDisabled for the window's light or dark theme.
-        var dark = Root.ActualTheme == ElementTheme.Dark;
-        var text = dark ? Colors.White : Color.FromArgb(0xE4, 0, 0, 0);
-        titleBar.ButtonForegroundColor = text;
-        titleBar.ButtonHoverForegroundColor = text;
-        titleBar.ButtonPressedForegroundColor = text;
-        titleBar.ButtonHoverBackgroundColor = dark ? Color.FromArgb(0x0F, 0xFF, 0xFF, 0xFF) : Color.FromArgb(0x09, 0, 0, 0);
-        titleBar.ButtonPressedBackgroundColor = dark ? Color.FromArgb(0x0A, 0xFF, 0xFF, 0xFF) : Color.FromArgb(0x06, 0, 0, 0);
-        titleBar.ButtonInactiveForegroundColor = dark ? Color.FromArgb(0x5D, 0xFF, 0xFF, 0xFF) : Color.FromArgb(0x5C, 0, 0, 0);
     }
 
     /// <summary>

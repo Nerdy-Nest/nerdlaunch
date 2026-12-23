@@ -1,0 +1,115 @@
+<UserControl
+    x:Class="NerdLaunch.Settings.Controls.CaptionButtons"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    IsTabStop="False">
+
+  <UserControl.Resources>
+    <ResourceDictionary>
+      <ResourceDictionary.ThemeDictionaries>
+        <!-- A soft neutral fill under the pointer, except close: the same red
+             in both themes, like Windows' own. High contrast uses its highlight. -->
+        <ResourceDictionary x:Key="Light">
+          <StaticResource x:Key="CaptionHoverBrush" ResourceKey="ControlAltFillColorQuarternaryBrush" />
+          <StaticResource x:Key="CaptionHoverGlyphBrush" ResourceKey="TextFillColorPrimaryBrush" />
+          <StaticResource x:Key="CaptionPressedBrush" ResourceKey="ControlAltFillColorTertiaryBrush" />
+          <StaticResource x:Key="CaptionPressedGlyphBrush" ResourceKey="TextFillColorSecondaryBrush" />
+          <SolidColorBrush x:Key="CaptionCloseHoverBrush" Color="#C42B1C" />
+          <SolidColorBrush x:Key="CaptionClosePressedBrush" Color="#C42B1C" Opacity="0.9" />
+          <SolidColorBrush x:Key="CaptionCloseHoverGlyphBrush" Color="White" />
+        </ResourceDictionary>
+        <ResourceDictionary x:Key="Dark">
+          <StaticResource x:Key="CaptionHoverBrush" ResourceKey="ControlAltFillColorQuarternaryBrush" />
+          <StaticResource x:Key="CaptionHoverGlyphBrush" ResourceKey="TextFillColorPrimaryBrush" />
+          <StaticResource x:Key="CaptionPressedBrush" ResourceKey="ControlAltFillColorTertiaryBrush" />
+          <StaticResource x:Key="CaptionPressedGlyphBrush" ResourceKey="TextFillColorSecondaryBrush" />
+          <SolidColorBrush x:Key="CaptionCloseHoverBrush" Color="#C42B1C" />
+          <SolidColorBrush x:Key="CaptionClosePressedBrush" Color="#C42B1C" Opacity="0.9" />
+          <SolidColorBrush x:Key="CaptionCloseHoverGlyphBrush" Color="White" />
+        </ResourceDictionary>
+        <ResourceDictionary x:Key="HighContrast">
+          <SolidColorBrush x:Key="CaptionHoverBrush" Color="{ThemeResource SystemColorHighlightColor}" />
+          <SolidColorBrush x:Key="CaptionHoverGlyphBrush" Color="{ThemeResource SystemColorHighlightTextColor}" />
+          <SolidColorBrush x:Key="CaptionPressedBrush" Color="{ThemeResource SystemColorHighlightColor}" />
+          <SolidColorBrush x:Key="CaptionPressedGlyphBrush" Color="{ThemeResource SystemColorHighlightTextColor}" />
+          <SolidColorBrush x:Key="CaptionCloseHoverBrush" Color="{ThemeResource SystemColorHighlightColor}" />
+          <SolidColorBrush x:Key="CaptionClosePressedBrush" Color="{ThemeResource SystemColorHighlightColor}" />
+          <SolidColorBrush x:Key="CaptionCloseHoverGlyphBrush" Color="{ThemeResource SystemColorHighlightTextColor}" />
+        </ResourceDictionary>
+      </ResourceDictionary.ThemeDictionaries>
+
+      <!-- A rounded square that is only filled while the pointer is on it. -->
+      <ControlTemplate x:Key="CaptionButtonTemplate" TargetType="Button">
+        <Grid x:Name="Tile" Background="Transparent" CornerRadius="{StaticResource CardCornerRadius}">
+          <VisualStateManager.VisualStateGroups>
+            <VisualStateGroup x:Name="CommonStates">
+              <VisualState x:Name="Normal" />
+              <VisualState x:Name="PointerOver">
+                <VisualState.Setters>
+                  <Setter Target="Tile.Background" Value="{ThemeResource CaptionHoverBrush}" />
+                  <Setter Target="Glyph.Foreground" Value="{ThemeResource CaptionHoverGlyphBrush}" />
+                </VisualState.Setters>
+              </VisualState>
+              <VisualState x:Name="Pressed">
+                <VisualState.Setters>
+                  <Setter Target="Tile.Background" Value="{ThemeResource CaptionPressedBrush}" />
+                  <Setter Target="Glyph.Foreground" Value="{ThemeResource CaptionPressedGlyphBrush}" />
+                </VisualState.Setters>
+              </VisualState>
+              <VisualState x:Name="ClosePointerOver">
+                <VisualState.Setters>
+                  <Setter Target="Tile.Background" Value="{ThemeResource CaptionCloseHoverBrush}" />
+                  <Setter Target="Glyph.Foreground" Value="{ThemeResource CaptionCloseHoverGlyphBrush}" />
+                </VisualState.Setters>
+              </VisualState>
+              <VisualState x:Name="ClosePressed">
+                <VisualState.Setters>
+                  <Setter Target="Tile.Background" Value="{ThemeResource CaptionClosePressedBrush}" />
+                  <Setter Target="Glyph.Foreground" Value="{ThemeResource CaptionCloseHoverGlyphBrush}" />
+                </VisualState.Setters>
+              </VisualState>
+            </VisualStateGroup>
+          </VisualStateManager.VisualStateGroups>
+          <ContentPresenter
+              x:Name="Glyph"
+              HorizontalAlignment="Center"
+              VerticalAlignment="Center"
+              Foreground="{TemplateBinding Foreground}" />
+        </Grid>
+      </ControlTemplate>
+
+      <!-- Not tab stops, like Windows' own caption buttons; screen readers still find them. -->
+      <Style x:Key="CaptionButtonStyle" TargetType="Button">
+        <Setter Property="Width" Value="36" />
+        <Setter Property="Height" Value="40" />
+        <Setter Property="IsTabStop" Value="False" />
+        <Setter Property="Foreground" Value="{ThemeResource TextFillColorPrimaryBrush}" />
+        <Setter Property="Template" Value="{StaticResource CaptionButtonTemplate}" />
+      </Style>
+    </ResourceDictionary>
+  </UserControl.Resources>
+
+  <StackPanel x:Name="Buttons" Orientation="Horizontal" Spacing="2">
+    <VisualStateManager.VisualStateGroups>
+      <VisualStateGroup x:Name="WindowStates">
+        <VisualState x:Name="WindowActive" />
+        <VisualState x:Name="WindowInactive">
+          <VisualState.Setters>
+            <Setter Target="MinimizeButton.Foreground" Value="{ThemeResource TextFillColorDisabledBrush}" />
+            <Setter Target="MaximizeButton.Foreground" Value="{ThemeResource TextFillColorDisabledBrush}" />
+            <Setter Target="CloseButton.Foreground" Value="{ThemeResource TextFillColorDisabledBrush}" />
+          </VisualState.Setters>
+        </VisualState>
+      </VisualStateGroup>
+    </VisualStateManager.VisualStateGroups>
+    <Button x:Name="MinimizeButton" x:Uid="Caption_Minimize" Style="{StaticResource CaptionButtonStyle}" Click="OnMinimizeClick">
+      <FontIcon FontSize="10" Glyph="&#xE921;" />
+    </Button>
+    <Button x:Name="MaximizeButton" Style="{StaticResource CaptionButtonStyle}" Click="OnMaximizeClick">
+      <FontIcon x:Name="MaximizeGlyph" FontSize="10" Glyph="&#xE922;" />
+    </Button>
+    <Button x:Name="CloseButton" x:Uid="Caption_Close" Style="{StaticResource CaptionButtonStyle}" Click="OnCloseClick">
+      <FontIcon FontSize="10" Glyph="&#xE8BB;" />
+    </Button>
+  </StackPanel>
+</UserControl>
