@@ -22,7 +22,8 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <None Include="..\..\assets\logo\nerdlaunch-tray-*.ico" Link="Assets\%(Filename)%(Extension)"
+    <!-- In the App folder (AppInfo.AppFolderName), so NerdLaunch.exe stands alone in the install folder. -->
+    <None Include="..\..\assets\logo\nerdlaunch-tray-*.ico" Link="App\Assets\%(Filename)%(Extension)"
           CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
   </ItemGroup>
 

@@ -20,7 +20,7 @@ internal sealed partial class SettingsViewModel : ObservableObject
         _config = config;
 
         _loading = true;
-        StartWithWindows = StartupRegistration.IsEnabled(ConfigService.AgentExePath);
+        StartWithWindows = StartupRegistration.IsEnabled(AppInfo.AgentExePath);
         NotifyOnError = config.Config.Settings.NotifyOnError;
         TroubleshootingLog = config.Config.Settings.TroubleshootingLog;
         ThemeIndex = (int)config.Config.Settings.Theme;
@@ -65,11 +65,11 @@ internal sealed partial class SettingsViewModel : ObservableObject
 
         if (value)
         {
-            StartupRegistration.Enable(ConfigService.AgentExePath);
+            StartupRegistration.Enable(AppInfo.AgentExePath);
         }
         else
         {
-            StartupRegistration.Disable(ConfigService.AgentExePath);
+            StartupRegistration.Disable(AppInfo.AgentExePath);
         }
 
         _config.Update(c => c.Settings.StartWithWindows = value, reloadAgent: false);

@@ -53,7 +53,7 @@ ArchitecturesInstallIn64BitMode=x64compatible
 #endif
 
 SetupIconFile=..\assets\logo\nerdlaunch.ico
-UninstallDisplayIcon={app}\NerdLaunch.Settings.exe
+UninstallDisplayIcon={app}\NerdLaunch.exe
 UninstallDisplayName=NerdLaunch
 WizardStyle=modern
 OutputDir=..\artifacts\release
@@ -79,48 +79,15 @@ english.FolderNotEmpty=This folder already has other files in it, and NerdLaunch
 english.FolderChanged=The folder is now:%n%n%1%n%nChoose Install to use it, or pick another.
 english.DeleteSettings=Also delete your NerdLaunch keys and settings?%n%nThey are kept in %1.%n%nChoose No to keep them, for example if you will install NerdLaunch again.
 
-[InstallDelete]
-; 1.0.0 shipped the settings app with its own copy of the .NET runtime, and with
-; WebView2. Both programs are Native AOT now, so on an upgrade these files would
-; be left behind unused (System.Net.Http.dll among them). Removed before [Files]
-; copies the new ones, and only from a folder NerdLaunch was already in: some of
-; these names could be another program's.
-Type: files; Name: "{app}\System.dll"; Check: IsUpgrade
-Type: files; Name: "{app}\System.*.dll"; Check: IsUpgrade
-Type: files; Name: "{app}\Microsoft.CSharp.dll"; Check: IsUpgrade
-Type: files; Name: "{app}\Microsoft.VisualBasic*.dll"; Check: IsUpgrade
-Type: files; Name: "{app}\Microsoft.Win32.*.dll"; Check: IsUpgrade
-Type: files; Name: "{app}\Microsoft.DiaSymReader.Native.*.dll"; Check: IsUpgrade
-Type: files; Name: "{app}\mscor*.dll"; Check: IsUpgrade
-Type: files; Name: "{app}\netstandard.dll"; Check: IsUpgrade
-Type: files; Name: "{app}\WindowsBase.dll"; Check: IsUpgrade
-Type: files; Name: "{app}\coreclr.dll"; Check: IsUpgrade
-Type: files; Name: "{app}\clr*.dll"; Check: IsUpgrade
-Type: files; Name: "{app}\hostfxr.dll"; Check: IsUpgrade
-Type: files; Name: "{app}\hostpolicy.dll"; Check: IsUpgrade
-Type: files; Name: "{app}\createdump.exe"; Check: IsUpgrade
-Type: files; Name: "{app}\msquic.dll"; Check: IsUpgrade
-Type: files; Name: "{app}\WinRT.Runtime.dll"; Check: IsUpgrade
-Type: files; Name: "{app}\Microsoft.Windows.SDK.NET.dll"; Check: IsUpgrade
-Type: files; Name: "{app}\Microsoft.WinUI.dll"; Check: IsUpgrade
-Type: files; Name: "{app}\*.Projection.dll"; Check: IsUpgrade
-Type: files; Name: "{app}\Microsoft.WindowsAppRuntime.Bootstrap.Net.dll"; Check: IsUpgrade
-Type: files; Name: "{app}\CommunityToolkit.Mvvm.dll"; Check: IsUpgrade
-Type: files; Name: "{app}\NerdLaunch.Core.dll"; Check: IsUpgrade
-Type: files; Name: "{app}\NerdLaunch.Windows.dll"; Check: IsUpgrade
-Type: files; Name: "{app}\NerdLaunch.Settings.dll"; Check: IsUpgrade
-Type: files; Name: "{app}\NerdLaunch.Settings.deps.json"; Check: IsUpgrade
-Type: files; Name: "{app}\NerdLaunch.Settings.runtimeconfig.json"; Check: IsUpgrade
-Type: files; Name: "{app}\WebView2Loader.dll"; Check: IsUpgrade
-Type: files; Name: "{app}\Microsoft.Web.WebView2.Core.dll"; Check: IsUpgrade
-Type: files; Name: "{app}\Microsoft.UI.Xaml\Assets\map.html"; Check: IsUpgrade
-
 [Files]
+; NerdLaunch.exe, LICENSE.txt and the App folder (see scripts\publish.ps1).
 Source: "{#SourceDir}\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
+; Not installed: only read by RemoveOldFiles in [Code].
+Source: "old-files.txt"; Flags: dontcopy
 
 [Icons]
 ; The Start menu entry opens the settings window; the tray agent is started from there or at sign-in.
-Name: "{autoprograms}\NerdLaunch"; Filename: "{app}\NerdLaunch.Settings.exe"
+Name: "{autoprograms}\NerdLaunch"; Filename: "{app}\App\NerdLaunch.Settings.exe"
 
 [Registry]
 ; Creates nothing. Removes the "Start with Windows" value on uninstall, if the user turned it on.
@@ -128,22 +95,13 @@ Root: HKCU; Subkey: "Software\Microsoft\Windows\CurrentVersion\Run"; ValueName: 
 
 [Run]
 Filename: "{app}\NerdLaunch.exe"; Description: "{cm:StartAgent}"; Flags: nowait postinstall
-Filename: "{app}\NerdLaunch.Settings.exe"; Description: "{cm:OpenSettings}"; Flags: nowait postinstall
+Filename: "{app}\App\NerdLaunch.Settings.exe"; Description: "{cm:OpenSettings}"; Flags: nowait postinstall
 
 [Code]
 const
   WM_CLOSE = $0010;
   { Where Inno Setup records an installed copy (the AppId above). }
   UninstallKey = 'Software\Microsoft\Windows\CurrentVersion\Uninstall\{AF807BDF-5ACD-4D9E-8590-6E4CA1085822}_is1';
-
-var
-  UpgradeFound: Boolean;
-
-{ For [InstallDelete]. Decided once, before any file changes. }
-function IsUpgrade(): Boolean;
-begin
-  Result := UpgradeFound;
-end;
 
 { True if NerdLaunch is in this folder, or was installed there. }
 function IsNerdLaunchFolder(Dir: String): Boolean;
@@ -276,18 +234,64 @@ begin
     end;
   end;
 
-  { Without /F, taskkill asks the window to close, like clicking its X. }
-  Exec(ExpandConstant('{sys}\taskkill.exe'), '/IM NerdLaunch.Settings.exe', '', SW_HIDE, ewWaitUntilTerminated, ResultCode);
+  { Without /F, taskkill asks the window to close, like clicking its X. It fails
+    once there is none left, so this waits until the window has closed. }
+  Waited := 0;
+  while Exec(ExpandConstant('{sys}\taskkill.exe'), '/IM NerdLaunch.Settings.exe', '', SW_HIDE, ewWaitUntilTerminated, ResultCode) and
+    (ResultCode = 0) and (Waited < 5000) do
+  begin
+    Sleep(250);
+    Waited := Waited + 250;
+  end;
+end;
+
+{ Before the App folder, everything sat next to NerdLaunch.exe: 1.0.0 (with its own
+  copy of the .NET runtime) and the builds after it. This removes those files, so
+  an upgrade doesn't leave them behind.
+
+  It only runs when the settings app is still next to NerdLaunch.exe, which is how
+  such an install is recognised, so it never runs twice. It removes only the exact
+  names in old-files.txt, which those versions installed, and folders that are
+  empty afterwards. The settings app is last in the list: if Setup is interrupted,
+  the next run finishes the job. }
+procedure RemoveOldFiles();
+var
+  App, FileName: String;
+  OldFiles: TArrayOfString;
+  I: Integer;
+begin
+  App := AddBackslash(ExpandConstant('{app}'));
+  if not FileExists(App + 'NerdLaunch.exe') or not FileExists(App + 'NerdLaunch.Settings.exe') then
+    Exit;
+
+  ExtractTemporaryFile('old-files.txt');
+  if not LoadStringsFromFile(ExpandConstant('{tmp}\old-files.txt'), OldFiles) then
+    Exit;
+
+  for I := 0 to GetArrayLength(OldFiles) - 1 do
+  begin
+    FileName := App + OldFiles[I];
+    if (OldFiles[I] <> '') and FileExists(FileName) and not DeleteFile(FileName) then
+      Log('Could not remove ' + FileName);
+    if ExtractFileDir(OldFiles[I]) <> '' then
+      { Does nothing while the folder still has files in it. }
+      RemoveDir(ExtractFileDir(FileName));
+  end;
+  { The only folder inside another one. }
+  RemoveDir(App + 'Microsoft.UI.Xaml');
+end;
+
+procedure CurStepChanged(CurStep: TSetupStep);
+begin
+  if CurStep = ssInstall then
+    RemoveOldFiles();
 end;
 
 function PrepareToInstall(var NeedsRestart: Boolean): String;
 begin
   Result := FolderProblem(ExpandConstant('{app}'));
   if Result = '' then
-  begin
     CloseNerdLaunch();
-    UpgradeFound := IsNerdLaunchFolder(ExpandConstant('{app}'));
-  end;
 end;
 
 function InitializeUninstall(): Boolean;

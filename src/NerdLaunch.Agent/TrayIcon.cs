@@ -1,3 +1,4 @@
+using NerdLaunch.Core;
 using NerdLaunch.Windows;
 using static NerdLaunch.Windows.Interop.Shell32;
 using static NerdLaunch.Windows.Interop.User32;
@@ -106,7 +107,7 @@ internal sealed unsafe class TrayIcon : IDisposable
         // "light" icons have dark strokes, for a light taskbar.
         var theme = SystemTheme.TaskbarUsesLightTheme() ? "light" : "dark";
         var fileName = _paused ? $"nerdlaunch-tray-{theme}-paused.ico" : $"nerdlaunch-tray-{theme}.ico";
-        var path = Path.Combine(AppContext.BaseDirectory, "Assets", fileName);
+        var path = Path.Combine(AppInfo.InstallFolder, AppInfo.AppFolderName, "Assets", fileName);
         var size = GetSystemMetricsForDpi(SM_CXSMICON, GetDpiForWindow(_hwnd));
 
         return LoadImageW(0, path, IMAGE_ICON, size, size, LR_LOADFROMFILE);

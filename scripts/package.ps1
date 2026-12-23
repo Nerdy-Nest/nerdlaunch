@@ -26,7 +26,8 @@ if (-not $Version) {
 New-Item -ItemType Directory -Force $out | Out-Null
 
 # Portable zip: the published files in a NerdLaunch folder, plus portable.txt,
-# which makes the programs keep their settings in a Data folder next to them.
+# next to NerdLaunch.exe, which makes both programs keep their settings in a Data
+# folder there.
 # The installer ships the publish folder, so the file must not be in there.
 $marker = 'portable.txt'
 if (Test-Path (Join-Path $publish $marker)) {

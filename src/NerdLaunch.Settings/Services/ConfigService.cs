@@ -46,8 +46,6 @@ internal sealed class ConfigService
     /// <summary>True when the last save failed, or none can work.</summary>
     public bool SaveFailed { get; private set; }
 
-    public static string AgentExePath => Path.Combine(AppContext.BaseDirectory, "NerdLaunch.exe");
-
     public string Folder => _store.Folder;
 
     /// <summary>
@@ -108,5 +106,5 @@ internal sealed class ConfigService
 
     public static bool IsAgentRunning => AgentMessages.IsAgentRunning();
 
-    public static void StartAgent() => ShellLauncher.Open(AgentExePath);
+    public static void StartAgent() => ShellLauncher.Open(AppInfo.AgentExePath);
 }
