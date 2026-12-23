@@ -62,6 +62,30 @@
         </Grid>
       </Border>
 
+      <!-- Troubleshooting log -->
+      <Border Style="{StaticResource CardStyle}">
+        <Grid ColumnSpacing="16">
+          <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="Auto" />
+            <ColumnDefinition Width="*" />
+            <ColumnDefinition Width="Auto" />
+          </Grid.ColumnDefinitions>
+          <FontIcon VerticalAlignment="Center" Glyph="&#xE9F9;" />
+          <StackPanel Grid.Column="1" VerticalAlignment="Center">
+            <TextBlock x:Uid="Settings_TroubleshootingLog" />
+            <TextBlock x:Uid="Settings_TroubleshootingLogDescription" Style="{StaticResource CardDescriptionStyle}" />
+          </StackPanel>
+          <ToggleSwitch
+              x:Uid="Settings_TroubleshootingLogSwitch"
+              Grid.Column="2"
+              MinWidth="0"
+              OnContent=""
+              OffContent=""
+              IsEnabled="{x:Bind ViewModel.CanEdit}"
+              IsOn="{x:Bind ViewModel.TroubleshootingLog, Mode=TwoWay}" />
+        </Grid>
+      </Border>
+
       <!-- Theme -->
       <Border Style="{StaticResource CardStyle}">
         <Grid ColumnSpacing="16">

@@ -21,6 +21,7 @@ internal sealed partial class SettingsViewModel : ObservableObject
         _loading = true;
         StartWithWindows = StartupRegistration.IsEnabled();
         NotifyOnError = config.Config.Settings.NotifyOnError;
+        TroubleshootingLog = config.Config.Settings.TroubleshootingLog;
         ThemeIndex = (int)config.Config.Settings.Theme;
         _loading = false;
     }
@@ -33,6 +34,10 @@ internal sealed partial class SettingsViewModel : ObservableObject
 
     [ObservableProperty]
     public partial bool NotifyOnError { get; set; }
+
+    /// <summary>The agent writes the log, so it is told to reload when this changes.</summary>
+    [ObservableProperty]
+    public partial bool TroubleshootingLog { get; set; }
 
     /// <summary>The selected <see cref="AppTheme"/>, as an index.</summary>
     [ObservableProperty]
@@ -70,6 +75,14 @@ internal sealed partial class SettingsViewModel : ObservableObject
         if (!_loading)
         {
             _config.Update(c => c.Settings.NotifyOnError = value);
+        }
+    }
+
+    partial void OnTroubleshootingLogChanged(bool value)
+    {
+        if (!_loading)
+        {
+            _config.Update(c => c.Settings.TroubleshootingLog = value);
         }
     }
 

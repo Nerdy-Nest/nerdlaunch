@@ -410,6 +410,15 @@ Start it again without "Run as administrator".</value>
   <data name="Settings_NotifyOnErrorSwitch.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
     <value>Notify me when a key doesn't work</value>
   </data>
+  <data name="Settings_TroubleshootingLog.Text" xml:space="preserve">
+    <value>Write a troubleshooting log</value>
+  </data>
+  <data name="Settings_TroubleshootingLogDescription.Text" xml:space="preserve">
+    <value>Saves troubleshooting.log in the settings folder, up to 1 MB. It records only the kind of action and the error code, never paths, arguments, web addresses or names.</value>
+  </data>
+  <data name="Settings_TroubleshootingLogSwitch.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Write a troubleshooting log</value>
+  </data>
   <data name="Settings_Theme.Text" xml:space="preserve">
     <value>App theme</value>
   </data>
