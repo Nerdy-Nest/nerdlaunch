@@ -49,14 +49,14 @@ internal sealed class Agent : IDisposable
 
     public void Start()
     {
-        Load();
+        Load(isReload: false);
         NotifyAboutKeysInUse();
     }
 
     /// <summary>
     /// Reads config.json again. Sent by the settings app after it saves.
     /// </summary>
-    public void Reload() => Load();
+    public void Reload() => Load(isReload: true);
 
     public void OnHotkey(int id)
     {
@@ -140,23 +140,31 @@ internal sealed class Agent : IDisposable
         UnregisterAll();
     }
 
-    private void Load()
+    private void Load(bool isReload)
     {
-        _loaded = _configStore.Load();
+        var loaded = _configStore.Load();
 
-        switch (_loaded.Status)
+        switch (loaded.Status)
         {
             case ConfigLoadStatus.Invalid:
-                _tray.Notify(AgentStrings.ConfigInvalidTitle, Format(AgentStrings.ConfigInvalid, Path.GetFileName(_loaded.InvalidFileMovedTo)));
+                _tray.Notify(AgentStrings.ConfigInvalidTitle, Format(AgentStrings.ConfigInvalid, Path.GetFileName(loaded.InvalidFileMovedTo)));
                 break;
             case ConfigLoadStatus.NewerVersion:
                 _tray.Notify(AgentStrings.ConfigNewerTitle, AgentStrings.ConfigNewer);
+                break;
+            case ConfigLoadStatus.Unreadable when isReload:
+                // Likely locked for a moment. Keep the keys that were working
+                // rather than dropping them all, but still report the status;
+                // it is read-only, so pausing won't save over the file.
+                _tray.Notify(AgentStrings.ConfigUnreadableTitle, AgentStrings.ConfigUnreadableKeptKeys);
+                loaded = loaded with { Config = _loaded.Config, Problems = _loaded.Problems };
                 break;
             case ConfigLoadStatus.Unreadable:
                 _tray.Notify(AgentStrings.ConfigUnreadableTitle, AgentStrings.ConfigUnreadable);
                 break;
         }
 
+        _loaded = loaded;
         RegisterAll();
     }
 

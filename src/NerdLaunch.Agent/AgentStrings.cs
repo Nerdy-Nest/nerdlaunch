@@ -59,6 +59,8 @@ internal static class AgentStrings
 
     public const string ConfigUnreadable = "No keys are set up for now. Quit NerdLaunch and start it again to retry.";
 
+    public const string ConfigUnreadableKeptKeys = "Your keys keep working as they were. NerdLaunch reads its settings again after your next change, or when it starts.";
+
     public const string KeysInUseTitle = "Some keys aren't available";
 
     public const string OneKeyInUse = "1 key is already used by another app. Open NerdLaunch to see which.";
