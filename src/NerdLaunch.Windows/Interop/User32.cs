@@ -93,6 +93,16 @@ public static unsafe partial class User32
     [return: MarshalAs(UnmanagedType.Bool)]
     public static partial bool PostMessageW(nint hWnd, uint msg, nint wParam, nint lParam);
 
+    public const uint PM_NOREMOVE = 0x0000;
+
+    [LibraryImport("user32.dll")]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    public static partial bool PeekMessageW(MSG* lpMsg, nint hWnd, uint wMsgFilterMin, uint wMsgFilterMax, uint wRemoveMsg);
+
+    [LibraryImport("user32.dll")]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    public static partial bool PostThreadMessageW(uint idThread, uint msg, nint wParam, nint lParam);
+
     [LibraryImport("user32.dll", SetLastError = true, StringMarshalling = StringMarshalling.Utf16)]
     public static partial uint RegisterWindowMessageW(string lpString);
 
