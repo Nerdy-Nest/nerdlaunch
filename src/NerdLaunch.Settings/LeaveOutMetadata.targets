@@ -1,0 +1,17 @@
+<Project>
+
+  <!--
+    WinRT metadata (.winmd) describes the Windows App SDK's types to compilers. Nothing in
+    NerdLaunch reads it while running: the C# projections are compiled into the .exe by
+    Native AOT, and Windows finds each type's DLL in the app manifest inside the .exe, which
+    names no .winmd. The only code that looks for these files is the RoGetMetaDataFile
+    replacement in Microsoft.WindowsAppRuntime.dll, and none of the shipped files calls that.
+  -->
+  <Target Name="LeaveOutMetadata" AfterTargets="ComputeResolvedFilesToPublishList">
+    <ItemGroup>
+      <_MetadataFile Include="@(ResolvedFileToPublish)" Condition="'%(Extension)' == '.winmd'" />
+      <ResolvedFileToPublish Remove="@(_MetadataFile)" />
+    </ItemGroup>
+  </Target>
+
+</Project>
