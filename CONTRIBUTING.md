@@ -24,6 +24,7 @@ Thanks for helping. NerdLaunch is meant to stay small enough that someone who kn
 | `tests/NerdLaunch.Core.Tests` | xUnit tests for Core. |
 | `installer` | The Inno Setup script, the `portable.txt` that makes the portable zip portable, and `old-files.txt`, the files an upgrade from the old layout removes. |
 | `docs/BRIEF.md` | The original design brief. |
+| `site` | The landing page, nerdlaunch.nerdy-nest.com. |
 
 ## Building
 
@@ -48,6 +49,14 @@ Set `DOTNET_CLI_TELEMETRY_OPTOUT=1` and `TESTINGPLATFORM_TELEMETRY_OPTOUT=1` to 
 The settings app is published with Native AOT too, so `dotnet run` and a Debug build can work while the published app doesn't: unused code is trimmed away and some mistakes only show when the window opens. After changing the settings app, run `artifacts/publish/win-x64/App/NerdLaunch.Settings.exe` and try what you changed. In particular, don't cast an object that XAML hands back as `object` (a resource from `Resources[...]`, for example) to a WinUI class; its class may have been trimmed and the cast fails. Use XAML (`{ThemeResource}`, visual states) for that instead. The same goes for `AppWindow.Presenter`: `MainWindow` creates its own `OverlappedPresenter` rather than casting that one. And when a WinRT method takes a callback (`DispatcherQueue.TryEnqueue`, for example), pass a lambda, not a WinRT object's own method: `TryEnqueue(() => timer.Start())`, because `TryEnqueue(timer.Start)` fails at run time. Closing the window is another thing to try: some events, such as `LayoutUpdated`, are still raised after the window has closed, and using a WinRT object that closed with it (an `InputNonClientPointerSource`, for example) then crashes the app. Nobody sees that, because the window is already gone, so check that the exit code is 0 and let go of such objects in `Window.Closed`.
 
 Files from the Windows App SDK that NerdLaunch doesn't use are left out of the publish folder by the `LeaveOut*.targets` files next to the settings project, one per kind of file, each saying why it isn't needed. If a new version of the package turns out to need one, delete that `.targets` file. `publish.ps1` fails if anything new lands next to `NerdLaunch.exe`.
+
+## Website
+
+`site` is the landing page for `https://nerdlaunch.nerdy-nest.com`: plain HTML and CSS with no build step. Like the app, it makes no requests to anyone else, so no scripts, analytics, web fonts or pictures from other sites; `site/.htaccess` has a content security policy that makes the browser refuse them.
+
+To preview it, open `site/index.html`, or run `python -m http.server -d site` and go to `http://localhost:8000`. Everything the page says must be true of the latest release. Its pictures in `site/img` are cropped from `docs/screenshots`, so update both together.
+
+A push doesn't publish it. The "Copy the website to the host" workflow (`.github/workflows/site.yml`) does, started by hand on `main`; the comment at its top lists the settings it needs.
 
 ## Commits and pull requests
 
