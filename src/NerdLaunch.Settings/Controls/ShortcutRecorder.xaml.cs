@@ -26,6 +26,9 @@ public sealed partial class ShortcutRecorder : UserControl
 
     private bool _listening;
 
+    // The window's own key events, below XAML. Only used while listening.
+    private InputKeyboardSource? _keyboard;
+
     public ShortcutRecorder()
     {
         InitializeComponent();
@@ -50,6 +53,13 @@ public sealed partial class ShortcutRecorder : UserControl
         if (_listening)
         {
             _listening = false;
+            if (_keyboard is not null)
+            {
+                _keyboard.KeyDown -= OnWindowKeyDown;
+                _keyboard.SystemKeyDown -= OnWindowKeyDown;
+                _keyboard = null;
+            }
+
             AgentMessages.Send(AgentCommand.Resume);
             ShowShortcut();
         }
@@ -60,6 +70,9 @@ public sealed partial class ShortcutRecorder : UserControl
         if (!_listening)
         {
             _listening = true;
+            _keyboard = InputKeyboardSource.GetForIsland(XamlRoot.ContentIsland);
+            _keyboard.KeyDown += OnWindowKeyDown;
+            _keyboard.SystemKeyDown += OnWindowKeyDown;
             AgentMessages.Send(AgentCommand.Suspend);
             ShowShortcut();
         }
@@ -69,12 +82,27 @@ public sealed partial class ShortcutRecorder : UserControl
 
     private void OnPointerPressed(object sender, PointerRoutedEventArgs e) => Focus(FocusState.Pointer);
 
-    private void OnPreviewKeyDown(object sender, KeyRoutedEventArgs e)
+    private void OnPreviewKeyDown(object sender, KeyRoutedEventArgs e) => e.Handled = TryRecord(e.Key);
+
+    // XAML raises no key events at all for F16 and F17 (WinUI 2.3; every other
+    // supported key is fine), but the window still gets them.
+    private void OnWindowKeyDown(InputKeyboardSource sender, Microsoft.UI.Input.KeyEventArgs e)
     {
-        var key = e.Key;
+        if (e.VirtualKey is VirtualKey.F16 or VirtualKey.F17)
+        {
+            e.Handled = TryRecord(e.VirtualKey);
+        }
+    }
+
+    /// <summary>
+    /// Records <paramref name="key"/> with the modifiers held down now. Returns
+    /// false for a key that isn't recorded, so it does what it normally does.
+    /// </summary>
+    private bool TryRecord(VirtualKey key)
+    {
         if (IsModifierKey(key))
         {
-            return; // wait for the key that goes with it
+            return false; // wait for the key that goes with it
         }
 
         var modifiers = ModifierKeys.None;
@@ -102,18 +130,18 @@ public sealed partial class ShortcutRecorder : UserControl
         var hasCommandModifier = (modifiers & (ModifierKeys.Ctrl | ModifierKeys.Alt | ModifierKeys.Win)) != 0;
         if (key is VirtualKey.Tab or VirtualKey.Escape && !hasCommandModifier)
         {
-            return;
+            return false;
         }
 
         var name = VirtualKeys.GetName((uint)key);
         if (name is null)
         {
-            return; // not a key NerdLaunch supports
+            return false; // not a key NerdLaunch supports
         }
 
-        e.Handled = true;
         Shortcut = new Shortcut(modifiers, name);
         Announce(Strings.Format("Recorder_Recorded", Strings.Speak(Shortcut)));
+        return true;
     }
 
     private void ShowShortcut()
