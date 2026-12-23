@@ -10,8 +10,8 @@
   </ContentDialog.Resources>
 
   <!-- ContentDialog's own template doesn't scroll vertically, so a long list
-       of keys scrolls here. The right margin keeps cards clear of the scroll bar. -->
-  <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+       of keys scrolls here. The scroll bar sits in the dialog's own padding, clear of the cards. -->
+  <ScrollViewer Margin="0,0,-16,0" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
   <StackPanel MinWidth="520" Margin="0,0,16,0" Spacing="16">
     <TextBlock x:Uid="ImportReview_Intro" TextWrapping="Wrap" />
     <Button x:Uid="ImportReview_TurnAllOn" Click="OnTurnAllOnClick" />
@@ -27,7 +27,7 @@
               </Grid.ColumnDefinitions>
 
               <StackPanel Spacing="4">
-                <StackPanel Margin="0,0,0,2" Orientation="Horizontal" Spacing="12">
+                <StackPanel Orientation="Horizontal" Spacing="12">
                   <TextBlock VerticalAlignment="Center" Text="{x:Bind Name}" Style="{StaticResource BodyStrongTextBlockStyle}" />
                   <ItemsControl
                       VerticalAlignment="Center"
@@ -50,22 +50,22 @@
                     Visibility="{x:Bind HasStartIn}"
                     IsTextSelectionEnabled="True"
                     TextWrapping="Wrap" />
-                <StackPanel Orientation="Horizontal" Spacing="6" Visibility="{x:Bind RunsAsAdmin}">
-                  <FontIcon FontSize="14" Glyph="&#xE7EF;" Foreground="{ThemeResource SystemFillColorCautionBrush}" />
+                <StackPanel Orientation="Horizontal" Spacing="8" Visibility="{x:Bind RunsAsAdmin}">
+                  <FontIcon FontSize="16" Glyph="&#xE7EF;" Foreground="{ThemeResource SystemFillColorCautionBrush}" />
                   <TextBlock Text="{x:Bind vm:ImportRowViewModel.RunsAsAdminLabel}" />
                 </StackPanel>
-                <StackPanel Orientation="Horizontal" Spacing="6" Visibility="{x:Bind HidesWindow}">
-                  <FontIcon FontSize="14" Glyph="&#xED1A;" />
+                <StackPanel Orientation="Horizontal" Spacing="8" Visibility="{x:Bind HidesWindow}">
+                  <FontIcon FontSize="16" Glyph="&#xED1A;" />
                   <TextBlock Text="{x:Bind vm:ImportRowViewModel.HidesWindowLabel}" />
                 </StackPanel>
               </StackPanel>
 
+              <!-- Raised so the switch is level with the name. -->
               <ToggleSwitch
                   Grid.Column="1"
-                  MinWidth="0"
+                  Margin="0,-8,-12,0"
                   VerticalAlignment="Top"
-                  OnContent=""
-                  OffContent=""
+                  Style="{StaticResource PlainSwitchStyle}"
                   IsOn="{x:Bind TurnOn, Mode=TwoWay}"
                   AutomationProperties.Name="{x:Bind TurnOnName}" />
             </Grid>

@@ -59,7 +59,7 @@ public sealed partial class KeysPage : Page
     {
         var editor = new KeyEditorViewModel(card?.Binding, ViewModel.Bindings);
         var dialog = new KeyEditorDialog(editor);
-        if (await DialogService.ShowAsync(dialog, XamlRoot) == ContentDialogResult.Primary)
+        if (await DialogService.ShowBelowTitleBarAsync(dialog, XamlRoot) == ContentDialogResult.Primary)
         {
             ViewModel.Save(editor.ToBinding());
         }

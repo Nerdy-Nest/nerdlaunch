@@ -9,6 +9,41 @@ namespace NerdLaunch.Settings.Services;
 /// </summary>
 internal static class DialogService
 {
+    // The title bar row, and the gap below the page's panel.
+    private const double TitleBarHeight = 72;
+    private const double BottomGap = 8;
+    private const double MaxDialogHeight = 756;
+
+    /// <summary>
+    /// Shows a tall dialog below the title bar, so it never covers the window's
+    /// minimise, maximise and close buttons, however small the window is.
+    /// </summary>
+    public static async Task<ContentDialogResult> ShowBelowTitleBarAsync(ContentDialog dialog, XamlRoot root)
+    {
+        ArgumentNullException.ThrowIfNull(dialog);
+        ArgumentNullException.ThrowIfNull(root);
+
+        void Fit()
+        {
+            dialog.MaxHeight = Math.Min(MaxDialogHeight, root.Size.Height - TitleBarHeight - BottomGap);
+            dialog.Margin = new Thickness(0, Math.Max(TitleBarHeight, (root.Size.Height - dialog.MaxHeight) / 2), 0, 0);
+        }
+
+        void OnRootChanged(XamlRoot sender, XamlRootChangedEventArgs args) => Fit();
+
+        root.Changed += OnRootChanged;
+        try
+        {
+            var result = ShowAsync(dialog, root);
+            Fit(); // After ShowAsync, whose style sets a height of its own.
+            return await result;
+        }
+        finally
+        {
+            root.Changed -= OnRootChanged;
+        }
+    }
+
     public static Task<ContentDialogResult> ShowAsync(ContentDialog dialog, XamlRoot root)
     {
         ArgumentNullException.ThrowIfNull(dialog);

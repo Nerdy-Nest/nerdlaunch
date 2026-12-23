@@ -62,7 +62,7 @@ public sealed partial class SettingsPage : Page
         }
 
         var review = new ImportReviewDialog(result.Bindings);
-        if (await DialogService.ShowAsync(review, XamlRoot) == ContentDialogResult.Primary)
+        if (await DialogService.ShowBelowTitleBarAsync(review, XamlRoot) == ContentDialogResult.Primary)
         {
             App.Config.Update(config => config.Bindings.AddRange(review.ChosenBindings));
         }

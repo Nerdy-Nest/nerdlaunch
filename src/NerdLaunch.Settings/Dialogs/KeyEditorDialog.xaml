@@ -17,10 +17,10 @@
     </Style>
   </ContentDialog.Resources>
 
-  <!-- The dialog is as tall as the window, and this scrolls inside it.
-       The right margin keeps fields clear of the scroll bar. -->
-  <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
-  <StackPanel MinWidth="520" Margin="0,4,16,8" Spacing="24">
+  <!-- The dialog fills the window below the title bar, and this scrolls inside it.
+       The scroll bar sits in the dialog's own padding, clear of the fields. -->
+  <ScrollViewer Margin="0,0,-16,0" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+  <StackPanel MinWidth="520" Margin="0,4,16,8" Spacing="16">
 
     <!-- 1. Shortcut -->
     <StackPanel Spacing="8">
@@ -41,7 +41,7 @@
             VerticalAlignment="Stretch"
             IsEnabled="{x:Bind ViewModel.HasShortcut, Mode=OneWay}"
             Click="OnClearShortcutClick">
-          <FontIcon FontSize="14" Glyph="&#xE711;" />
+          <FontIcon FontSize="12" Glyph="&#xE711;" />
         </Button>
       </Grid>
       <StackPanel Visibility="{x:Bind ViewModel.ShowSuggestion, Mode=OneWay}">
@@ -232,7 +232,7 @@
           AutomationProperties.Name="{x:Bind TestText.Text}"
           Click="OnTestClick">
         <StackPanel Orientation="Horizontal" Spacing="8">
-          <FontIcon FontSize="14" Glyph="&#xE768;" />
+          <FontIcon FontSize="16" Glyph="&#xE768;" />
           <TextBlock x:Name="TestText" x:Uid="Editor_Test" />
         </StackPanel>
       </Button>
