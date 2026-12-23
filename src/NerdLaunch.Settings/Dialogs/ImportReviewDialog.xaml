@@ -12,14 +12,14 @@
   <!-- ContentDialog's own template doesn't scroll vertically, so a long list
        of keys scrolls here. The right margin keeps cards clear of the scroll bar. -->
   <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
-  <StackPanel MinWidth="480" Margin="0,0,16,0" Spacing="12">
+  <StackPanel MinWidth="520" Margin="0,0,16,0" Spacing="16">
     <TextBlock x:Uid="ImportReview_Intro" TextWrapping="Wrap" />
     <Button x:Uid="ImportReview_TurnAllOn" Click="OnTurnAllOnClick" />
 
     <ItemsControl IsTabStop="False" ItemsSource="{x:Bind Rows}">
       <ItemsControl.ItemTemplate>
         <DataTemplate x:DataType="vm:ImportRowViewModel">
-          <Border Margin="0,0,0,4" Style="{StaticResource CardStyle}">
+          <Border Margin="0,0,0,8" Style="{StaticResource CardStyle}">
             <Grid ColumnSpacing="16">
               <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="*" />
@@ -27,9 +27,10 @@
               </Grid.ColumnDefinitions>
 
               <StackPanel Spacing="4">
-                <StackPanel Orientation="Horizontal" Spacing="12">
-                  <TextBlock Text="{x:Bind Name}" Style="{StaticResource BodyStrongTextBlockStyle}" />
+                <StackPanel Margin="0,0,0,2" Orientation="Horizontal" Spacing="12">
+                  <TextBlock VerticalAlignment="Center" Text="{x:Bind Name}" Style="{StaticResource BodyStrongTextBlockStyle}" />
                   <ItemsControl
+                      VerticalAlignment="Center"
                       IsTabStop="False"
                       ItemsSource="{x:Bind KeyCaps}"
                       ItemTemplate="{StaticResource KeyCapTemplate}"
