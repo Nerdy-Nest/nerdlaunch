@@ -81,6 +81,14 @@ internal sealed partial class KeysViewModel : ObservableObject
         {
             _status = status;
             _agentRunning = running;
+
+            // Pausing from the tray saves config.json in the agent, so read it
+            // again to show the change.
+            if (running && status is not null && status.Paused != _config.Config.Settings.Paused)
+            {
+                _config.Reload();
+            }
+
             Refresh();
         }
     }

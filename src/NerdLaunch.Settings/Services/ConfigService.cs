@@ -80,6 +80,21 @@ internal sealed class ConfigService
         return true;
     }
 
+    /// <summary>
+    /// Reads config.json again, for a change made outside this window (Pause
+    /// from the tray). If the file can't be opened right now, keeps what was
+    /// last read rather than showing no keys.
+    /// </summary>
+    public void Reload()
+    {
+        var fresh = _store.Load();
+        if (fresh.Status != ConfigLoadStatus.Unreadable)
+        {
+            Loaded = fresh;
+            Changed?.Invoke(this, EventArgs.Empty);
+        }
+    }
+
     public AgentStatus? ReadStatus() => _statusStore.Load();
 
     public static bool IsAgentRunning => AgentMessages.IsAgentRunning();
