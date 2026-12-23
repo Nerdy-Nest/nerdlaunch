@@ -1,4 +1,5 @@
 using NerdLaunch.Core.Config;
+using NerdLaunch.Core.Logging;
 using NerdLaunch.Core.Status;
 using NerdLaunch.Windows;
 using static NerdLaunch.Windows.Interop.Ole32;
@@ -33,14 +34,16 @@ internal sealed class ActionWorker : IDisposable
     public const uint DoneMessage = WM_APP + 2;
 
     private readonly nint _hwnd;
+    private readonly TroubleshootingLog _log;
     private readonly object _lock = new();
     private readonly Queue<Launch> _waiting = new();
     private readonly Queue<Launch> _finished = new();
     private bool _stopping;
 
-    public ActionWorker(nint hwnd)
+    public ActionWorker(nint hwnd, TroubleshootingLog log)
     {
         _hwnd = hwnd;
+        _log = log;
 
         // A background thread, so quitting never waits for a launch that is stuck.
         var thread = new Thread(Work) { IsBackground = true, Name = "Actions" };
@@ -114,6 +117,7 @@ internal sealed class ActionWorker : IDisposable
             catch (Exception ex)
             {
                 // Uncaught, this would end the agent. Report it like any other failure.
+                _log.UnexpectedError(ex);
                 launch.Error = new ActionError { Kind = ActionErrorKind.Other, ErrorCode = ex.HResult, At = DateTimeOffset.UtcNow };
             }
 

@@ -35,14 +35,14 @@ public sealed class TroubleshootingLogTests : IDisposable
         log.ActionFailed(ActionType.Command, ActionErrorKind.Cancelled, 1223);
         log.HotkeyFailed(HotkeyState.InUseByOtherApp, null);
         log.ConfigNotLoaded(ConfigLoadStatus.Unreadable);
-        log.BindingInvalid(ConfigProblemKind.NotWebAddress);
+        log.ConfigProblemFound(ConfigProblemKind.NotWebAddress);
 
         Assert.Equal(
             [
                 "2026-10-26 15:30:00 +00:00 action-failed type=Command kind=Cancelled code=1223",
                 "2026-10-26 15:30:00 +00:00 hotkey-failed state=InUseByOtherApp",
                 "2026-10-26 15:30:00 +00:00 config-not-loaded status=Unreadable",
-                "2026-10-26 15:30:00 +00:00 binding-invalid problem=NotWebAddress",
+                "2026-10-26 15:30:00 +00:00 config-problem kind=NotWebAddress",
             ],
             File.ReadAllLines(log.LogPath));
         Assert.Equal(Path.Combine(_folder, "troubleshooting.log"), log.LogPath);

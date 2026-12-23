@@ -62,8 +62,9 @@ public sealed class TroubleshootingLog
     public void ConfigNotLoaded(ConfigLoadStatus status) =>
         Write(Line($"config-not-loaded status={status}"));
 
-    public void BindingInvalid(ConfigProblemKind kind) =>
-        Write(Line($"binding-invalid problem={kind}"));
+    /// <summary>A value in config.json that can't be used, such as a website that isn't http or https.</summary>
+    public void ConfigProblemFound(ConfigProblemKind kind) =>
+        Write(Line($"config-problem kind={kind}"));
 
     /// <summary>
     /// Records the exception's type and HResult only. Its message isn't

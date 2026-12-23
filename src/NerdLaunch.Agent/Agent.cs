@@ -1,6 +1,7 @@
 using System.Globalization;
 using NerdLaunch.Core;
 using NerdLaunch.Core.Config;
+using NerdLaunch.Core.Logging;
 using NerdLaunch.Core.Shortcuts;
 using NerdLaunch.Core.Status;
 using NerdLaunch.Windows;
@@ -29,6 +30,7 @@ internal sealed class Agent : IDisposable
     private readonly TrayIcon _tray;
     private readonly ConfigStore _configStore = new(AppInfo.SettingsFolder);
     private readonly StatusStore _statusStore = new(AppInfo.SettingsFolder);
+    private readonly TroubleshootingLog _log = new(AppInfo.SettingsFolder);
 
     // Hotkey id (from WM_HOTKEY) -> the binding it runs.
     private readonly Dictionary<int, KeyBinding> _registered = [];
@@ -49,7 +51,7 @@ internal sealed class Agent : IDisposable
     {
         _hwnd = hwnd;
         _tray = tray;
-        _worker = new ActionWorker(hwnd);
+        _worker = new ActionWorker(hwnd, _log);
     }
 
     public bool IsPaused => _loaded.Config.Settings.Paused;
@@ -98,6 +100,7 @@ internal sealed class Agent : IDisposable
                 continue;
             }
 
+            _log.ActionFailed(launch.Action.Type, error.Kind, error.ErrorCode);
             _lastErrors[launch.BindingId] = error;
             UpdateBindingError(launch.BindingId, error);
             if (_loaded.Config.Settings.NotifyOnError)
@@ -157,6 +160,11 @@ internal sealed class Agent : IDisposable
         }
     }
 
+    /// <summary>
+    /// Records an exception the window procedure caught, if the log is on.
+    /// </summary>
+    public void OnUnexpectedError(Exception exception) => _log.UnexpectedError(exception);
+
     public void Dispose()
     {
         _worker.Dispose();
@@ -186,6 +194,19 @@ internal sealed class Agent : IDisposable
             case ConfigLoadStatus.Unreadable:
                 _tray.Notify(AgentStrings.ConfigUnreadableTitle, AgentStrings.ConfigUnreadable);
                 break;
+        }
+
+        // Said while the log setting from before still applies: a file that
+        // can't be used brings the defaults, with the log off.
+        if (loaded.Status is ConfigLoadStatus.Invalid or ConfigLoadStatus.NewerVersion or ConfigLoadStatus.Unreadable)
+        {
+            _log.ConfigNotLoaded(loaded.Status);
+        }
+
+        _log.Enabled = loaded.Config.Settings.TroubleshootingLog;
+        foreach (var problem in loaded.Problems)
+        {
+            _log.ConfigProblemFound(problem.Kind);
         }
 
         _loaded = loaded;
@@ -243,6 +264,7 @@ internal sealed class Agent : IDisposable
                 {
                     status.Hotkey = error == ERROR_HOTKEY_ALREADY_REGISTERED ? HotkeyState.InUseByOtherApp : HotkeyState.Failed;
                     status.ErrorCode = error == ERROR_HOTKEY_ALREADY_REGISTERED ? null : error;
+                    _log.HotkeyFailed(status.Hotkey, status.ErrorCode);
                 }
             }
 
