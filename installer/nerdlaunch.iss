@@ -32,6 +32,9 @@ PrivilegesRequired=lowest
 DefaultDirName={userpf}\NerdLaunch
 DisableProgramGroupPage=yes
 DisableDirPage=yes
+; No licence page: MIT doesn't ask for agreement, and LICENSE.txt is installed
+; with the app. The wizard is then two pages, Install and Finish. DisableReadyPage
+; isn't used: Inno Setup ignores it when Ready to Install is the first page.
 
 ; Windows 10 22H2 or later.
 MinVersion=10.0.19045
@@ -43,7 +46,6 @@ ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible
 #endif
 
-LicenseFile=..\LICENSE
 SetupIconFile=..\assets\logo\nerdlaunch.ico
 UninstallDisplayIcon={app}\NerdLaunch.Settings.exe
 UninstallDisplayName=NerdLaunch

@@ -44,6 +44,9 @@ if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 # A symbols file left over from an earlier local build can still be copied in.
 Get-ChildItem $out -Recurse -Filter *.pdb | Remove-Item
 
+# The MIT licence asks to be included with every copy.
+Copy-Item "$root/LICENSE" (Join-Path $out 'LICENSE.txt')
+
 $agentBytes = (Get-Item (Join-Path $out 'NerdLaunch.exe')).Length
 Write-Host ('NerdLaunch.exe is {0:N2} MB (budget {1:N0} MB)' -f ($agentBytes / 1MB), ($agentMaxBytes / 1MB))
 if ($agentBytes -gt $agentMaxBytes) {

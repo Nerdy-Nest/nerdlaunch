@@ -25,11 +25,18 @@ if (-not $Version) {
 
 New-Item -ItemType Directory -Force $out | Out-Null
 
-# Portable zip: the published files in a NerdLaunch folder.
+# Portable zip: the published files in a NerdLaunch folder, plus portable.txt,
+# which makes the programs keep their settings in a Data folder next to them.
+# The installer ships the publish folder, so the file must not be in there.
+$marker = 'portable.txt'
+if (Test-Path (Join-Path $publish $marker)) {
+    throw "$publish has a $marker, so the installed app would be portable. Run scripts/publish.ps1 -Rid $Rid again."
+}
 $stage = Join-Path $root "artifacts/stage/$Rid/NerdLaunch"
 if (Test-Path $stage) { Remove-Item $stage -Recurse -Force }
 New-Item -ItemType Directory -Force $stage | Out-Null
 Copy-Item "$publish/*" $stage -Recurse
+Copy-Item (Join-Path $root "installer/$marker") $stage
 $zip = Join-Path $out "NerdLaunch-$Version-portable-$arch.zip"
 if (Test-Path $zip) { Remove-Item $zip }
 Compress-Archive -Path $stage -DestinationPath $zip
