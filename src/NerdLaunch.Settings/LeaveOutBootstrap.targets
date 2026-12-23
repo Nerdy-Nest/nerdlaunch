@@ -1,0 +1,14 @@
+<Project>
+
+  <!--
+    Finds and loads a Windows App SDK installed separately on the PC. NerdLaunch brings its
+    own copy (WindowsAppSDKSelfContained), so nothing calls this, and no other file names it.
+  -->
+  <Target Name="LeaveOutBootstrap" AfterTargets="ComputeResolvedFilesToPublishList">
+    <ItemGroup>
+      <_BootstrapFile Include="@(ResolvedFileToPublish)" Condition="'%(Filename)%(Extension)' == 'Microsoft.WindowsAppRuntime.Bootstrap.dll'" />
+      <ResolvedFileToPublish Remove="@(_BootstrapFile)" />
+    </ItemGroup>
+  </Target>
+
+</Project>
