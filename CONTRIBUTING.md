@@ -54,7 +54,7 @@ Files from the Windows App SDK that NerdLaunch doesn't use are left out of the p
 
 `site` is the landing page for `https://nerdlaunch.nerdy-nest.com`: plain HTML and CSS with no build step. Like the app, it makes no requests to anyone else, so no scripts, analytics, web fonts or pictures from other sites; `site/.htaccess` has a content security policy that makes the browser refuse them.
 
-To preview it, open `site/index.html`, or run `python -m http.server -d site` and go to `http://localhost:8000`. Everything the page says must be true of the latest release. Its pictures in `site/img` are cropped from `docs/screenshots`, so update both together.
+To preview it, open `site/index.html`, or run `python -m http.server -d site` and go to `http://localhost:8000`. Everything the page says must be true of the latest release. Its pictures in `site/img` are cropped from `docs/screenshots`, so update both together. `site/share.jpg`, the picture shown when the page is shared, is drawn by `scripts/site-share.py` in the same style as Nerdy Nest's other tools.
 
 A push doesn't publish it. The "Copy the website to the host" workflow (`.github/workflows/site.yml`) does, started by hand on `main`; the comment at its top lists the settings it needs.
 
