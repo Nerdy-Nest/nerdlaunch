@@ -4,9 +4,11 @@ name: Copy the website to the host
 # (Actions > this workflow > Run workflow), and only from main. A dry run lists what would change.
 #
 # It needs an environment called "website" (Settings > Environments), limited to the main branch, with:
-#   secret    SSH_PRIVATE_KEY   the deploy key (its public half is added in hPanel > SSH Access)
-#   variables SSH_HOST, SSH_PORT, SSH_USER, SSH_KNOWN_HOSTS
+#   secrets   SSH_PRIVATE_KEY   the deploy key (its public half is added in hPanel > SSH Access)
+#             SSH_HOST, SSH_PORT, SSH_USER
 #             SSH_PATH          the site's own folder, ending in domains/nerdlaunch.nerdy-nest.com/public_html
+#   variable  SSH_KNOWN_HOSTS   the host's public key line
+# The host details are secrets, not variables, so this public repository's logs don't show them.
 on:
   workflow_dispatch:
     inputs:
@@ -27,10 +29,10 @@ jobs:
     runs-on: ubuntu-latest
     environment: website
     env:
-      HOST: ${{ vars.SSH_HOST }}
-      PORT: ${{ vars.SSH_PORT }}
-      LOGIN: ${{ vars.SSH_USER }}
-      DIR: ${{ vars.SSH_PATH }}
+      HOST: ${{ secrets.SSH_HOST }}
+      PORT: ${{ secrets.SSH_PORT }}
+      LOGIN: ${{ secrets.SSH_USER }}
+      DIR: ${{ secrets.SSH_PATH }}
       DRY: ${{ inputs.live && ' ' || '--dry-run' }}
     steps:
       - uses: actions/checkout@v7

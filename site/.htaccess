@@ -21,6 +21,7 @@ AddType image/webp .webp
 <IfModule mod_expires.c>
   ExpiresActive On
   ExpiresByType image/png "access plus 7 days"
+  ExpiresByType image/jpeg "access plus 7 days"
   ExpiresByType image/webp "access plus 7 days"
   ExpiresByType image/svg+xml "access plus 7 days"
   ExpiresByType text/css "access plus 0 seconds"
