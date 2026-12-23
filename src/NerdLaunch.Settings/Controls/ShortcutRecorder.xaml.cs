@@ -4,7 +4,6 @@ using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Automation.Peers;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Input;
-using Microsoft.UI.Xaml.Media;
 using NerdLaunch.Core.Shortcuts;
 using NerdLaunch.Settings.Services;
 using NerdLaunch.Windows;
@@ -120,9 +119,7 @@ public sealed partial class ShortcutRecorder : UserControl
         Caps.ItemsSource = shortcut?.KeyCaps;
         PromptText.Text = shortcut is not null ? "" : Strings.Get(_listening ? "Recorder_Listening" : "Recorder_Prompt");
 
-        Box.BorderThickness = new Thickness(_listening ? 2 : 1);
-        Box.BorderBrush = (Brush)Application.Current.Resources[_listening ? "AccentFillColorDefaultBrush" : "ControlStrokeColorDefaultBrush"];
-        Box.Padding = new Thickness(_listening ? 11 : 12, _listening ? 5 : 6, _listening ? 11 : 12, _listening ? 5 : 6);
+        VisualStateManager.GoToState(this, _listening ? "Listening" : "Idle", false);
 
         AutomationProperties.SetItemStatus(this, shortcut is null ? "" : Strings.Speak(shortcut));
     }

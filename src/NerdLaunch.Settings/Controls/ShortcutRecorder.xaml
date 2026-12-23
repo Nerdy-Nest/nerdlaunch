@@ -17,6 +17,19 @@
       BorderThickness="1"
       BorderBrush="{ThemeResource ControlStrokeColorDefaultBrush}"
       Background="{ThemeResource ControlFillColorDefaultBrush}">
+    <VisualStateManager.VisualStateGroups>
+      <VisualStateGroup>
+        <VisualState x:Name="Idle" />
+        <!-- A thicker accent border while recording, with a pixel less padding so the content stays put. -->
+        <VisualState x:Name="Listening">
+          <VisualState.Setters>
+            <Setter Target="Box.BorderBrush" Value="{ThemeResource AccentFillColorDefaultBrush}" />
+            <Setter Target="Box.BorderThickness" Value="2" />
+            <Setter Target="Box.Padding" Value="11,5" />
+          </VisualState.Setters>
+        </VisualState>
+      </VisualStateGroup>
+    </VisualStateManager.VisualStateGroups>
     <Grid>
       <TextBlock
           x:Name="PromptText"
