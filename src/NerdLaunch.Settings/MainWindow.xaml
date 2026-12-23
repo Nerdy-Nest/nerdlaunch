@@ -7,35 +7,142 @@
     <MicaBackdrop />
   </Window.SystemBackdrop>
 
-  <Grid>
+  <Grid x:Name="Root" SizeChanged="OnRootSizeChanged">
+    <Grid.ColumnDefinitions>
+      <ColumnDefinition x:Name="SidebarColumn" Width="208" />
+      <ColumnDefinition Width="*" />
+    </Grid.ColumnDefinitions>
     <Grid.RowDefinitions>
-      <RowDefinition Height="Auto" />
+      <RowDefinition Height="48" />
       <RowDefinition Height="*" />
     </Grid.RowDefinitions>
 
-    <TitleBar x:Name="AppTitleBar" x:Uid="AppTitleBar">
-      <TitleBar.IconSource>
-        <ImageIconSource ImageSource="ms-appx:///Assets/AppIcon.png" />
-      </TitleBar.IconSource>
-    </TitleBar>
+    <!-- The top row is the title bar: it moves the window, and Windows draws
+         the minimise, maximise and close buttons at its right. Nothing in it
+         is clickable. -->
+    <Grid x:Name="DragRegion" Grid.ColumnSpan="2" Background="Transparent" />
 
-    <NavigationView
-        x:Name="NavView"
-        Grid.Row="1"
-        IsBackButtonVisible="Collapsed"
-        IsSettingsVisible="True"
-        ExpandedModeThresholdWidth="900"
-        OpenPaneLength="240"
-        SelectionChanged="OnNavigationSelectionChanged">
-      <NavigationView.MenuItems>
-        <NavigationViewItem x:Name="KeysItem" x:Uid="KeysNavItem">
-          <NavigationViewItem.Icon>
-            <FontIcon Glyph="&#xE765;" />
-          </NavigationViewItem.Icon>
-        </NavigationViewItem>
-      </NavigationView.MenuItems>
+    <!-- App icon and name -->
+    <StackPanel Margin="20,0,0,0" VerticalAlignment="Center" Orientation="Horizontal" Spacing="12">
+      <Image Width="20" Height="20" Source="ms-appx:///Assets/AppIcon.png" />
+      <TextBlock x:Name="AppNameText" VerticalAlignment="Center" Style="{StaticResource BodyStrongTextBlockStyle}" />
+    </StackPanel>
 
-      <Frame x:Name="ContentFrame" />
-    </NavigationView>
+    <!-- Sidebar: the two pages, then the agent's status at the bottom -->
+    <Grid Grid.Row="1" Padding="8,8,8,12" RowSpacing="8">
+      <Grid.RowDefinitions>
+        <RowDefinition Height="*" />
+        <RowDefinition Height="Auto" />
+      </Grid.RowDefinitions>
+      <Grid.Resources>
+        <!-- The selected page is a rounded pill tinted with the accent colour,
+             instead of the list's usual grey fill and accent bar. -->
+        <ResourceDictionary>
+          <CornerRadius x:Key="ListViewItemCornerRadius">6</CornerRadius>
+          <ResourceDictionary.ThemeDictionaries>
+            <ResourceDictionary x:Key="Light">
+              <SolidColorBrush x:Key="ListViewItemBackgroundSelected" Color="{ThemeResource SystemAccentColor}" Opacity="0.12" />
+              <SolidColorBrush x:Key="ListViewItemBackgroundSelectedPointerOver" Color="{ThemeResource SystemAccentColor}" Opacity="0.18" />
+              <SolidColorBrush x:Key="ListViewItemBackgroundSelectedPressed" Color="{ThemeResource SystemAccentColor}" Opacity="0.08" />
+              <x:Boolean x:Key="ListViewItemSelectionIndicatorVisualEnabled">False</x:Boolean>
+            </ResourceDictionary>
+            <ResourceDictionary x:Key="Dark">
+              <SolidColorBrush x:Key="ListViewItemBackgroundSelected" Color="{ThemeResource SystemAccentColorLight2}" Opacity="0.16" />
+              <SolidColorBrush x:Key="ListViewItemBackgroundSelectedPointerOver" Color="{ThemeResource SystemAccentColorLight2}" Opacity="0.22" />
+              <SolidColorBrush x:Key="ListViewItemBackgroundSelectedPressed" Color="{ThemeResource SystemAccentColorLight2}" Opacity="0.10" />
+              <x:Boolean x:Key="ListViewItemSelectionIndicatorVisualEnabled">False</x:Boolean>
+            </ResourceDictionary>
+            <!-- High contrast keeps the list's own system colours and selection bar. -->
+            <ResourceDictionary x:Key="HighContrast" />
+          </ResourceDictionary.ThemeDictionaries>
+        </ResourceDictionary>
+      </Grid.Resources>
+
+      <ListView
+          x:Name="NavList"
+          x:Uid="NavList"
+          SelectionMode="Single"
+          SingleSelectionFollowsFocus="False"
+          SelectionChanged="OnNavigationSelectionChanged">
+        <ListView.ItemContainerStyle>
+          <Style TargetType="ListViewItem" BasedOn="{StaticResource DefaultListViewItemStyle}">
+            <Setter Property="MinHeight" Value="40" />
+            <Setter Property="Margin" Value="0,0,0,2" />
+            <Setter Property="Padding" Value="16,0" />
+          </Style>
+        </ListView.ItemContainerStyle>
+
+        <!-- Screen readers get each item's name from its label. -->
+        <ListViewItem x:Name="KeysItem" AutomationProperties.Name="{x:Bind KeysLabel.Text}">
+          <StackPanel Orientation="Horizontal" Spacing="14">
+            <FontIcon FontSize="16" Glyph="&#xE765;" />
+            <TextBlock x:Name="KeysLabel" x:Uid="Nav_Keys" VerticalAlignment="Center" />
+          </StackPanel>
+        </ListViewItem>
+        <ListViewItem x:Name="SettingsItem" AutomationProperties.Name="{x:Bind SettingsLabel.Text}">
+          <StackPanel Orientation="Horizontal" Spacing="14">
+            <FontIcon FontSize="16" Glyph="&#xE713;" />
+            <TextBlock x:Name="SettingsLabel" x:Uid="Nav_Settings" VerticalAlignment="Center" />
+          </StackPanel>
+        </ListViewItem>
+      </ListView>
+
+      <!-- Is the agent running? The same state the Keys page shows. -->
+      <Border
+          x:Name="StatusChip"
+          Grid.Row="1"
+          Padding="16,10,12,10"
+          CornerRadius="{StaticResource CardCornerRadius}"
+          Background="{ThemeResource SubtleFillColorSecondaryBrush}"
+          ToolTipService.ToolTip="{x:Bind Keys.AgentStateText, Mode=OneWay}">
+        <Grid ColumnSpacing="12">
+          <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="Auto" />
+            <ColumnDefinition Width="*" />
+          </Grid.ColumnDefinitions>
+          <!-- A coloured dot; the text next to it says the same, so colour isn't the only clue. -->
+          <Grid Width="16" VerticalAlignment="Center">
+            <Ellipse Width="10" Height="10" Fill="{ThemeResource SystemFillColorSuccessBrush}" Visibility="{x:Bind Keys.IsAgentActive, Mode=OneWay}" />
+            <Ellipse Width="10" Height="10" Fill="{ThemeResource SystemFillColorCautionBrush}" Visibility="{x:Bind Keys.IsAgentPaused, Mode=OneWay}" />
+            <Ellipse Width="10" Height="10" Fill="{ThemeResource SystemFillColorCriticalBrush}" Visibility="{x:Bind Keys.IsAgentMissing, Mode=OneWay}" />
+          </Grid>
+          <StackPanel x:Name="StatusChipText" Grid.Column="1" VerticalAlignment="Center">
+            <TextBlock
+                Text="{x:Bind Keys.AgentStateText, Mode=OneWay}"
+                Style="{StaticResource BodyStrongTextBlockStyle}"
+                TextTrimming="CharacterEllipsis"
+                AutomationProperties.LiveSetting="Polite" />
+            <TextBlock
+                Text="{x:Bind Keys.AgentStateDetail, Mode=OneWay}"
+                Style="{StaticResource CardDescriptionStyle}"
+                TextWrapping="NoWrap"
+                TextTrimming="CharacterEllipsis" />
+          </StackPanel>
+        </Grid>
+      </Border>
+    </Grid>
+
+    <!-- Content layer, with the page title in the title bar row -->
+    <Grid
+        Grid.RowSpan="2"
+        Grid.Column="1"
+        Margin="0,8,0,0"
+        CornerRadius="8,0,0,0"
+        BorderThickness="1,1,0,0"
+        BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+        Background="{ThemeResource LayerFillColorDefaultBrush}">
+      <Grid.RowDefinitions>
+        <RowDefinition Height="40" />
+        <RowDefinition Height="*" />
+      </Grid.RowDefinitions>
+      <TextBlock
+          x:Name="PageTitle"
+          Margin="32,0,180,14"
+          VerticalAlignment="Center"
+          TextTrimming="CharacterEllipsis"
+          Style="{StaticResource SubtitleTextBlockStyle}"
+          AutomationProperties.HeadingLevel="Level1" />
+      <Frame x:Name="ContentFrame" Grid.Row="1" />
+    </Grid>
   </Grid>
 </Window>

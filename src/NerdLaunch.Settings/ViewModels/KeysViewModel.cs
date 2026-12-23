@@ -7,8 +7,9 @@ using NerdLaunch.Settings.Services;
 namespace NerdLaunch.Settings.ViewModels;
 
 /// <summary>
-/// The Keys page: one card per binding, Pause all, and anything the user
-/// should know (the agent isn't running, the file couldn't be saved...).
+/// The Keys page: one card per binding, Pause all, a count of keys at a glance,
+/// and anything the user should know (the agent isn't running, the file
+/// couldn't be saved...). The sidebar shows the agent's state from here too.
 /// </summary>
 internal sealed partial class KeysViewModel : ObservableObject
 {
@@ -42,11 +43,41 @@ internal sealed partial class KeysViewModel : ObservableObject
     [ObservableProperty]
     public partial bool IsPaused { get; private set; }
 
+    /// <summary>"Running", "Paused" or "Not running".</summary>
     [ObservableProperty]
-    public partial string StatusText { get; private set; } = "";
+    public partial string AgentStateText { get; private set; } = "";
+
+    /// <summary>"5 keys active", or what the state means for the keys.</summary>
+    [ObservableProperty]
+    public partial string AgentStateDetail { get; private set; } = "";
+
+    /// <summary>The agent is running and the keys aren't paused.</summary>
+    [ObservableProperty]
+    public partial bool IsAgentActive { get; private set; }
+
+    /// <summary>The agent is running, but every key is paused.</summary>
+    [ObservableProperty]
+    public partial bool IsAgentPaused { get; private set; }
 
     [ObservableProperty]
     public partial bool IsAgentMissing { get; private set; }
+
+    /// <summary>Keys whose hotkey is registered right now.</summary>
+    [ObservableProperty]
+    public partial int ActiveCount { get; private set; }
+
+    /// <summary>Keys turned off with their switch.</summary>
+    [ObservableProperty]
+    public partial int OffCount { get; private set; }
+
+    /// <summary>Keys showing a warning.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasProblems), nameof(HasNoProblems))]
+    public partial int ProblemCount { get; private set; }
+
+    public bool HasProblems => ProblemCount > 0;
+
+    public bool HasNoProblems => ProblemCount == 0;
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(CanEdit))]
@@ -186,28 +217,42 @@ internal sealed partial class KeysViewModel : ObservableObject
             Cards.RemoveAt(Cards.Count - 1);
         }
 
-        StatusText = StatusTextFor();
+        IsAgentActive = _agentRunning && !IsPaused;
+        IsAgentPaused = _agentRunning && IsPaused;
+        ActiveCount = IsAgentActive ? _status?.ActiveCount ?? 0 : 0;
+        OffCount = bindings.Count(b => !b.Enabled);
+        ProblemCount = Cards.Count(c => c.HasWarning);
+        UpdateAgentState();
     }
 
-    private string StatusTextFor()
+    private void UpdateAgentState()
     {
         if (!_agentRunning)
         {
-            return Strings.Get("Status_NotRunning");
+            AgentStateText = Strings.Get("Status_NotRunning");
+            AgentStateDetail = Strings.Get("Status_NotRunningDetail");
         }
-
-        if (IsPaused)
+        else if (IsPaused)
         {
-            return Strings.Get("Status_Paused");
+            AgentStateText = Strings.Get("Status_Paused");
+            AgentStateDetail = Strings.Get("Status_PausedDetail");
         }
-
-        var active = _status?.ActiveCount ?? 0;
-        return active switch
+        else if (_status?.Suspended == true)
         {
-            0 => Strings.Get("Status_NoKeys"),
-            1 => Strings.Get("Status_OneKey"),
-            _ => Strings.Format("Status_Keys", active),
-        };
+            // Only while the editor's shortcut box is recording.
+            AgentStateText = Strings.Get("Status_Running");
+            AgentStateDetail = Strings.Get("Status_SuspendedDetail");
+        }
+        else
+        {
+            AgentStateText = Strings.Get("Status_Running");
+            AgentStateDetail = ActiveCount switch
+            {
+                0 => Strings.Get("Status_NoKeys"),
+                1 => Strings.Get("Status_OneKey"),
+                _ => Strings.Format("Status_Keys", ActiveCount),
+            };
+        }
     }
 
     /// <summary>

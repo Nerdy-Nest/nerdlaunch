@@ -1,5 +1,6 @@
 using Microsoft.UI.Xaml;
 using NerdLaunch.Settings.Services;
+using NerdLaunch.Settings.ViewModels;
 
 namespace NerdLaunch.Settings;
 
@@ -15,8 +16,15 @@ public partial class App : Application
 
     internal static ConfigService Config { get; } = new();
 
+    /// <summary>
+    /// The keys and the agent's state, shared by the Keys page and the status
+    /// in the sidebar. Set when launched, before the window is made.
+    /// </summary>
+    internal static KeysViewModel Keys { get; private set; } = null!;
+
     protected override void OnLaunched(LaunchActivatedEventArgs args)
     {
+        Keys = new KeysViewModel(Config);
         Window = new MainWindow();
         Window.Activate();
     }

@@ -7,193 +7,200 @@
     NavigationCacheMode="Required">
 
   <ScrollViewer>
-    <!-- Content fills the width up to 1000, left-aligned, like Windows Settings. -->
-    <Grid Padding="36,24,36,36">
-    <Grid.ColumnDefinitions>
-      <ColumnDefinition Width="*" MaxWidth="1000" />
-    </Grid.ColumnDefinitions>
-    <StackPanel Spacing="4">
-      <TextBlock x:Uid="SettingsPage_Title" Margin="0,0,0,16" Style="{StaticResource TitleTextBlockStyle}" />
+    <Grid Padding="{StaticResource PagePadding}">
+      <Grid.ColumnDefinitions>
+        <ColumnDefinition Width="*" MaxWidth="{StaticResource PageMaxWidth}" />
+      </Grid.ColumnDefinitions>
 
-      <!-- Start with Windows -->
-      <Border Style="{StaticResource CardStyle}">
-        <Grid ColumnSpacing="16">
-          <Grid.ColumnDefinitions>
-            <ColumnDefinition Width="Auto" />
-            <ColumnDefinition Width="*" />
-            <ColumnDefinition Width="Auto" />
-          </Grid.ColumnDefinitions>
-          <FontIcon VerticalAlignment="Center" Glyph="&#xE7E8;" />
-          <StackPanel Grid.Column="1" VerticalAlignment="Center">
-            <TextBlock x:Uid="Settings_StartWithWindows" />
-            <TextBlock x:Uid="Settings_StartWithWindowsDescription" Style="{StaticResource CardDescriptionStyle}" />
+      <StackPanel Margin="0,8,0,32" Spacing="16">
+
+        <!-- General -->
+        <Border Padding="0" Style="{StaticResource CardStyle}">
+          <StackPanel>
+            <TextBlock x:Uid="Settings_GeneralHeader" Style="{StaticResource CardTitleStyle}" />
+
+            <Grid Style="{StaticResource SettingRowStyle}">
+              <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+              </Grid.ColumnDefinitions>
+              <FontIcon Glyph="&#xE7E8;" Style="{StaticResource SettingIconStyle}" />
+              <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                <TextBlock x:Uid="Settings_StartWithWindows" />
+                <TextBlock x:Uid="Settings_StartWithWindowsDescription" Style="{StaticResource CardDescriptionStyle}" />
+              </StackPanel>
+              <ToggleSwitch
+                  x:Uid="Settings_StartWithWindowsSwitch"
+                  Grid.Column="2"
+                  MinWidth="0"
+                  OnContent=""
+                  OffContent=""
+                  IsOn="{x:Bind ViewModel.StartWithWindows, Mode=TwoWay}" />
+            </Grid>
+
+            <Rectangle Style="{StaticResource CardDividerStyle}" />
+
+            <Grid Style="{StaticResource SettingRowStyle}">
+              <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+              </Grid.ColumnDefinitions>
+              <FontIcon Glyph="&#xEA8F;" Style="{StaticResource SettingIconStyle}" />
+              <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                <TextBlock x:Uid="Settings_NotifyOnError" />
+                <TextBlock x:Uid="Settings_NotifyOnErrorDescription" Style="{StaticResource CardDescriptionStyle}" />
+              </StackPanel>
+              <ToggleSwitch
+                  x:Uid="Settings_NotifyOnErrorSwitch"
+                  Grid.Column="2"
+                  MinWidth="0"
+                  OnContent=""
+                  OffContent=""
+                  IsEnabled="{x:Bind ViewModel.CanEdit}"
+                  IsOn="{x:Bind ViewModel.NotifyOnError, Mode=TwoWay}" />
+            </Grid>
+
+            <Rectangle Style="{StaticResource CardDividerStyle}" />
+
+            <Grid Style="{StaticResource SettingRowStyle}">
+              <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+              </Grid.ColumnDefinitions>
+              <FontIcon Glyph="&#xE790;" Style="{StaticResource SettingIconStyle}" />
+              <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                <TextBlock x:Uid="Settings_Theme" />
+                <TextBlock x:Uid="Settings_ThemeDescription" Style="{StaticResource CardDescriptionStyle}" />
+              </StackPanel>
+              <ComboBox
+                  x:Uid="Settings_ThemeBox"
+                  Grid.Column="2"
+                  MinWidth="200"
+                  VerticalAlignment="Center"
+                  IsEnabled="{x:Bind ViewModel.CanEdit}"
+                  SelectedIndex="{x:Bind ViewModel.ThemeIndex, Mode=TwoWay}">
+                <ComboBoxItem x:Uid="Settings_ThemeSystem" />
+                <ComboBoxItem x:Uid="Settings_ThemeLight" />
+                <ComboBoxItem x:Uid="Settings_ThemeDark" />
+              </ComboBox>
+            </Grid>
+
+            <Rectangle Style="{StaticResource CardDividerStyle}" />
+
+            <Grid Style="{StaticResource SettingRowStyle}">
+              <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+              </Grid.ColumnDefinitions>
+              <FontIcon Glyph="&#xE9F9;" Style="{StaticResource SettingIconStyle}" />
+              <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                <TextBlock x:Uid="Settings_TroubleshootingLog" />
+                <TextBlock x:Uid="Settings_TroubleshootingLogDescription" Style="{StaticResource CardDescriptionStyle}" />
+              </StackPanel>
+              <ToggleSwitch
+                  x:Uid="Settings_TroubleshootingLogSwitch"
+                  Grid.Column="2"
+                  MinWidth="0"
+                  OnContent=""
+                  OffContent=""
+                  IsEnabled="{x:Bind ViewModel.CanEdit}"
+                  IsOn="{x:Bind ViewModel.TroubleshootingLog, Mode=TwoWay}" />
+            </Grid>
           </StackPanel>
-          <ToggleSwitch
-              x:Uid="Settings_StartWithWindowsSwitch"
-              Grid.Column="2"
-              MinWidth="0"
-              OnContent=""
-              OffContent=""
-              IsOn="{x:Bind ViewModel.StartWithWindows, Mode=TwoWay}" />
-        </Grid>
-      </Border>
+        </Border>
 
-      <!-- Notify on error -->
-      <Border Style="{StaticResource CardStyle}">
-        <Grid ColumnSpacing="16">
-          <Grid.ColumnDefinitions>
-            <ColumnDefinition Width="Auto" />
-            <ColumnDefinition Width="*" />
-            <ColumnDefinition Width="Auto" />
-          </Grid.ColumnDefinitions>
-          <FontIcon VerticalAlignment="Center" Glyph="&#xEA8F;" />
-          <StackPanel Grid.Column="1" VerticalAlignment="Center">
-            <TextBlock x:Uid="Settings_NotifyOnError" />
-            <TextBlock x:Uid="Settings_NotifyOnErrorDescription" Style="{StaticResource CardDescriptionStyle}" />
+        <!-- Backup -->
+        <Border Padding="0" Style="{StaticResource CardStyle}">
+          <StackPanel>
+            <TextBlock x:Uid="Settings_BackupHeader" Style="{StaticResource CardTitleStyle}" />
+
+            <Grid Style="{StaticResource SettingRowStyle}">
+              <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+              </Grid.ColumnDefinitions>
+              <FontIcon Glyph="&#xEDE1;" Style="{StaticResource SettingIconStyle}" />
+              <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                <TextBlock x:Uid="Settings_Export" />
+                <TextBlock x:Uid="Settings_ExportDescription" Style="{StaticResource CardDescriptionStyle}" />
+              </StackPanel>
+              <Button x:Uid="Settings_ExportButton" Grid.Column="2" MinWidth="120" VerticalAlignment="Center" Click="OnExportClick" />
+            </Grid>
+
+            <Rectangle Style="{StaticResource CardDividerStyle}" />
+
+            <Grid Style="{StaticResource SettingRowStyle}">
+              <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+              </Grid.ColumnDefinitions>
+              <FontIcon Glyph="&#xE8B5;" Style="{StaticResource SettingIconStyle}" />
+              <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                <TextBlock x:Uid="Settings_Import" />
+                <TextBlock x:Uid="Settings_ImportDescription" Style="{StaticResource CardDescriptionStyle}" />
+              </StackPanel>
+              <Button
+                  x:Uid="Settings_ImportButton"
+                  Grid.Column="2"
+                  MinWidth="120"
+                  VerticalAlignment="Center"
+                  IsEnabled="{x:Bind ViewModel.CanEdit}"
+                  Click="OnImportClick" />
+            </Grid>
+
+            <Rectangle Style="{StaticResource CardDividerStyle}" />
+
+            <Grid Style="{StaticResource SettingRowStyle}">
+              <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+              </Grid.ColumnDefinitions>
+              <FontIcon Glyph="&#xE838;" Style="{StaticResource SettingIconStyle}" />
+              <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                <TextBlock x:Uid="Settings_Folder" />
+                <TextBlock x:Uid="Settings_FolderDescription" Style="{StaticResource CardDescriptionStyle}" />
+              </StackPanel>
+              <Button x:Uid="Settings_FolderButton" Grid.Column="2" MinWidth="120" VerticalAlignment="Center" Click="OnOpenFolderClick" />
+            </Grid>
           </StackPanel>
-          <ToggleSwitch
-              x:Uid="Settings_NotifyOnErrorSwitch"
-              Grid.Column="2"
-              MinWidth="0"
-              OnContent=""
-              OffContent=""
-              IsEnabled="{x:Bind ViewModel.CanEdit}"
-              IsOn="{x:Bind ViewModel.NotifyOnError, Mode=TwoWay}" />
-        </Grid>
-      </Border>
+        </Border>
 
-      <!-- Troubleshooting log -->
-      <Border Style="{StaticResource CardStyle}">
-        <Grid ColumnSpacing="16">
-          <Grid.ColumnDefinitions>
-            <ColumnDefinition Width="Auto" />
-            <ColumnDefinition Width="*" />
-            <ColumnDefinition Width="Auto" />
-          </Grid.ColumnDefinitions>
-          <FontIcon VerticalAlignment="Center" Glyph="&#xE9F9;" />
-          <StackPanel Grid.Column="1" VerticalAlignment="Center">
-            <TextBlock x:Uid="Settings_TroubleshootingLog" />
-            <TextBlock x:Uid="Settings_TroubleshootingLogDescription" Style="{StaticResource CardDescriptionStyle}" />
+        <!-- About -->
+        <Border Style="{StaticResource CardStyle}">
+          <StackPanel Spacing="12">
+            <Grid ColumnSpacing="16">
+              <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+              </Grid.ColumnDefinitions>
+              <Image Width="32" Height="32" VerticalAlignment="Center" Source="ms-appx:///Assets/AppIcon.png" />
+              <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                <TextBlock x:Uid="Settings_About" Style="{StaticResource BodyStrongTextBlockStyle}" AutomationProperties.HeadingLevel="Level2" />
+                <TextBlock Text="{x:Bind vm:SettingsViewModel.VersionText}" Style="{StaticResource CardDescriptionStyle}" />
+              </StackPanel>
+            </Grid>
+            <TextBlock x:Uid="About_Intro" TextWrapping="Wrap" />
+            <TextBlock x:Uid="About_Privacy" TextWrapping="Wrap" />
+            <TextBlock x:Uid="About_Licence" TextWrapping="Wrap" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+            <HyperlinkButton
+                Margin="-12,-4,0,0"
+                NavigateUri="{x:Bind services:Links.Repository}"
+                AutomationProperties.Name="{x:Bind RepoLinkText.Text}">
+              <StackPanel Orientation="Horizontal" Spacing="8">
+                <TextBlock x:Name="RepoLinkText" x:Uid="About_Repo" />
+                <FontIcon FontSize="12" Glyph="&#xE8A7;" />
+              </StackPanel>
+            </HyperlinkButton>
           </StackPanel>
-          <ToggleSwitch
-              x:Uid="Settings_TroubleshootingLogSwitch"
-              Grid.Column="2"
-              MinWidth="0"
-              OnContent=""
-              OffContent=""
-              IsEnabled="{x:Bind ViewModel.CanEdit}"
-              IsOn="{x:Bind ViewModel.TroubleshootingLog, Mode=TwoWay}" />
-        </Grid>
-      </Border>
-
-      <!-- Theme -->
-      <Border Style="{StaticResource CardStyle}">
-        <Grid ColumnSpacing="16">
-          <Grid.ColumnDefinitions>
-            <ColumnDefinition Width="Auto" />
-            <ColumnDefinition Width="*" />
-            <ColumnDefinition Width="Auto" />
-          </Grid.ColumnDefinitions>
-          <FontIcon VerticalAlignment="Center" Glyph="&#xE790;" />
-          <StackPanel Grid.Column="1" VerticalAlignment="Center">
-            <TextBlock x:Uid="Settings_Theme" />
-            <TextBlock x:Uid="Settings_ThemeDescription" Style="{StaticResource CardDescriptionStyle}" />
-          </StackPanel>
-          <ComboBox
-              x:Uid="Settings_ThemeBox"
-              Grid.Column="2"
-              MinWidth="200"
-              VerticalAlignment="Center"
-              IsEnabled="{x:Bind ViewModel.CanEdit}"
-              SelectedIndex="{x:Bind ViewModel.ThemeIndex, Mode=TwoWay}">
-            <ComboBoxItem x:Uid="Settings_ThemeSystem" />
-            <ComboBoxItem x:Uid="Settings_ThemeLight" />
-            <ComboBoxItem x:Uid="Settings_ThemeDark" />
-          </ComboBox>
-        </Grid>
-      </Border>
-
-      <!-- Backup -->
-      <TextBlock x:Uid="Settings_BackupHeader" Style="{StaticResource SectionHeaderStyle}" />
-
-      <Border Style="{StaticResource CardStyle}">
-        <Grid ColumnSpacing="16">
-          <Grid.ColumnDefinitions>
-            <ColumnDefinition Width="Auto" />
-            <ColumnDefinition Width="*" />
-            <ColumnDefinition Width="Auto" />
-          </Grid.ColumnDefinitions>
-          <FontIcon VerticalAlignment="Center" Glyph="&#xEDE1;" />
-          <StackPanel Grid.Column="1" VerticalAlignment="Center">
-            <TextBlock x:Uid="Settings_Export" />
-            <TextBlock x:Uid="Settings_ExportDescription" Style="{StaticResource CardDescriptionStyle}" />
-          </StackPanel>
-          <Button x:Uid="Settings_ExportButton" Grid.Column="2" VerticalAlignment="Center" Click="OnExportClick" />
-        </Grid>
-      </Border>
-
-      <Border Style="{StaticResource CardStyle}">
-        <Grid ColumnSpacing="16">
-          <Grid.ColumnDefinitions>
-            <ColumnDefinition Width="Auto" />
-            <ColumnDefinition Width="*" />
-            <ColumnDefinition Width="Auto" />
-          </Grid.ColumnDefinitions>
-          <FontIcon VerticalAlignment="Center" Glyph="&#xE8B5;" />
-          <StackPanel Grid.Column="1" VerticalAlignment="Center">
-            <TextBlock x:Uid="Settings_Import" />
-            <TextBlock x:Uid="Settings_ImportDescription" Style="{StaticResource CardDescriptionStyle}" />
-          </StackPanel>
-          <Button
-              x:Uid="Settings_ImportButton"
-              Grid.Column="2"
-              VerticalAlignment="Center"
-              IsEnabled="{x:Bind ViewModel.CanEdit}"
-              Click="OnImportClick" />
-        </Grid>
-      </Border>
-
-      <Border Style="{StaticResource CardStyle}">
-        <Grid ColumnSpacing="16">
-          <Grid.ColumnDefinitions>
-            <ColumnDefinition Width="Auto" />
-            <ColumnDefinition Width="*" />
-            <ColumnDefinition Width="Auto" />
-          </Grid.ColumnDefinitions>
-          <FontIcon VerticalAlignment="Center" Glyph="&#xE838;" />
-          <StackPanel Grid.Column="1" VerticalAlignment="Center">
-            <TextBlock x:Uid="Settings_Folder" />
-            <TextBlock x:Uid="Settings_FolderDescription" Style="{StaticResource CardDescriptionStyle}" />
-          </StackPanel>
-          <Button x:Uid="Settings_FolderButton" Grid.Column="2" VerticalAlignment="Center" Click="OnOpenFolderClick" />
-        </Grid>
-      </Border>
-
-      <!-- About -->
-      <Expander Margin="0,24,0,0" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch">
-        <Expander.Header>
-          <Grid Padding="0,12" ColumnSpacing="16">
-            <Grid.ColumnDefinitions>
-              <ColumnDefinition Width="Auto" />
-              <ColumnDefinition Width="*" />
-            </Grid.ColumnDefinitions>
-            <Image Width="20" Height="20" VerticalAlignment="Center" Source="ms-appx:///Assets/AppIcon.png" />
-            <StackPanel Grid.Column="1">
-              <TextBlock x:Uid="Settings_About" />
-              <TextBlock Text="{x:Bind vm:SettingsViewModel.VersionText}" Style="{StaticResource CardDescriptionStyle}" />
-            </StackPanel>
-          </Grid>
-        </Expander.Header>
-        <StackPanel Spacing="12">
-          <TextBlock x:Uid="About_Intro" TextWrapping="Wrap" />
-          <TextBlock x:Uid="About_Privacy" TextWrapping="Wrap" />
-          <TextBlock x:Uid="About_Licence" TextWrapping="Wrap" />
-          <TextBlock TextWrapping="Wrap">
-            <Run Text="{x:Bind vm:SettingsViewModel.VersionText}" /><Run x:Uid="About_Separator" /><Hyperlink NavigateUri="{x:Bind services:Links.Repository}"><Run x:Uid="About_Repo" /></Hyperlink>
-          </TextBlock>
-        </StackPanel>
-      </Expander>
-    </StackPanel>
+        </Border>
+      </StackPanel>
     </Grid>
   </ScrollViewer>
 </Page>

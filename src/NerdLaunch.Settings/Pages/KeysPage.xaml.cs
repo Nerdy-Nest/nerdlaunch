@@ -1,4 +1,3 @@
-using Microsoft.UI.Dispatching;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Controls.Primitives;
@@ -11,28 +10,18 @@ namespace NerdLaunch.Settings.Pages;
 
 public sealed partial class KeysPage : Page
 {
-    private readonly DispatcherQueueTimer _statusTimer;
-
     public KeysPage()
     {
-        ViewModel = new KeysViewModel(App.Config);
+        // Shared with the sidebar, which refreshes it from status.json.
+        ViewModel = App.Keys;
         InitializeComponent();
 
         InvalidFileInfoBar.Title = Strings.Get("ConfigInvalid_Title");
         SaveFailedInfoBar.Title = Strings.Get("SaveFailed_Title");
         SaveFailedInfoBar.Message = Strings.Get("SaveFailed_Message");
-
-        // status.json changes when the agent registers hotkeys or an action fails.
-        _statusTimer = DispatcherQueue.CreateTimer();
-        _statusTimer.Interval = TimeSpan.FromSeconds(2);
-        _statusTimer.Tick += (_, _) => ViewModel.RefreshStatus();
     }
 
     internal KeysViewModel ViewModel { get; }
-
-    private void OnLoaded(object sender, RoutedEventArgs e) => _statusTimer.Start();
-
-    private void OnUnloaded(object sender, RoutedEventArgs e) => _statusTimer.Stop();
 
     private async void OnAddClick(object sender, RoutedEventArgs e) => await EditAsync(null);
 

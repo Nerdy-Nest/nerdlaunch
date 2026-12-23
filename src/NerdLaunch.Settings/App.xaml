@@ -8,13 +8,19 @@
         <XamlControlsResources xmlns="using:Microsoft.UI.Xaml.Controls" />
       </ResourceDictionary.MergedDictionaries>
 
-      <!-- A shortcut drawn as key caps, like Windows' own shortcut hints: [Ctrl] [Alt] [F13] -->
+      <!-- Content on both pages starts this far from the edges, and the page title lines up with it. -->
+      <Thickness x:Key="PagePadding">32,0,32,0</Thickness>
+      <x:Double x:Key="PageMaxWidth">1000</x:Double>
+      <CornerRadius x:Key="CardCornerRadius">8</CornerRadius>
+
+      <!-- A shortcut drawn as key caps, like Windows' own shortcut hints: [Ctrl] [Alt] [F13].
+           {Binding}, because x:Bind isn't supported in App.xaml's resources. -->
       <DataTemplate x:Key="KeyCapTemplate">
         <Border
-            MinWidth="28"
-            Padding="8,2"
+            MinWidth="32"
+            Padding="8,3"
             CornerRadius="{StaticResource ControlCornerRadius}"
-            BorderThickness="1"
+            BorderThickness="1,1,1,2"
             BorderBrush="{ThemeResource ControlStrokeColorDefaultBrush}"
             Background="{ThemeResource ControlFillColorDefaultBrush}">
           <TextBlock
@@ -28,14 +34,39 @@
         <StackPanel Orientation="Horizontal" Spacing="4" />
       </ItemsPanelTemplate>
 
-      <!-- A Windows Settings-style card: title and description on the left, one control on the right. -->
+      <!-- A white card on the grey content layer: hairline stroke, 8 px corners. -->
       <Style x:Key="CardStyle" TargetType="Border">
-        <Setter Property="MinHeight" Value="68" />
-        <Setter Property="Padding" Value="16,12" />
-        <Setter Property="CornerRadius" Value="{StaticResource ControlCornerRadius}" />
+        <Setter Property="Padding" Value="20,16" />
+        <Setter Property="CornerRadius" Value="{StaticResource CardCornerRadius}" />
         <Setter Property="BorderThickness" Value="1" />
         <Setter Property="BorderBrush" Value="{ThemeResource CardStrokeColorDefaultBrush}" />
         <Setter Property="Background" Value="{ThemeResource CardBackgroundFillColorDefaultBrush}" />
+      </Style>
+
+      <!-- The semi-bold title at the top of a card ("General", "Backup"). -->
+      <Style x:Key="CardTitleStyle" TargetType="TextBlock" BasedOn="{StaticResource BodyStrongTextBlockStyle}">
+        <Setter Property="Margin" Value="20,16,20,4" />
+        <Setter Property="AutomationProperties.HeadingLevel" Value="Level2" />
+      </Style>
+
+      <!-- One setting inside a card: icon, title and description, then its control on the right. -->
+      <Style x:Key="SettingRowStyle" TargetType="Grid">
+        <Setter Property="MinHeight" Value="64" />
+        <Setter Property="Padding" Value="20,12" />
+        <Setter Property="ColumnSpacing" Value="16" />
+      </Style>
+
+      <Style x:Key="SettingIconStyle" TargetType="FontIcon">
+        <Setter Property="FontSize" Value="18" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="Foreground" Value="{ThemeResource TextFillColorSecondaryBrush}" />
+      </Style>
+
+      <!-- The line between two settings in the same card. -->
+      <Style x:Key="CardDividerStyle" TargetType="Rectangle">
+        <Setter Property="Height" Value="1" />
+        <Setter Property="Margin" Value="20,0" />
+        <Setter Property="Fill" Value="{ThemeResource DividerStrokeColorDefaultBrush}" />
       </Style>
 
       <Style x:Key="CardDescriptionStyle" TargetType="TextBlock" BasedOn="{StaticResource CaptionTextBlockStyle}">
@@ -43,20 +74,24 @@
         <Setter Property="TextWrapping" Value="Wrap" />
       </Style>
 
-      <Style x:Key="SectionHeaderStyle" TargetType="TextBlock" BasedOn="{StaticResource BodyStrongTextBlockStyle}">
-        <Setter Property="Margin" Value="0,24,0,8" />
-      </Style>
-
       <!-- The Keys list: each item is a card. -->
       <Style x:Key="KeyCardItemStyle" TargetType="ListViewItem" BasedOn="{StaticResource DefaultListViewItemStyle}">
         <Setter Property="Margin" Value="0,0,0,4" />
-        <Setter Property="Padding" Value="16,12" />
-        <Setter Property="MinHeight" Value="68" />
-        <Setter Property="CornerRadius" Value="{StaticResource ControlCornerRadius}" />
+        <Setter Property="Padding" Value="16,14,12,14" />
+        <Setter Property="MinHeight" Value="72" />
+        <Setter Property="CornerRadius" Value="{StaticResource CardCornerRadius}" />
         <Setter Property="BorderThickness" Value="1" />
         <Setter Property="BorderBrush" Value="{ThemeResource CardStrokeColorDefaultBrush}" />
         <Setter Property="Background" Value="{ThemeResource CardBackgroundFillColorDefaultBrush}" />
         <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+      </Style>
+
+      <!-- The square behind a key's icon, so app icons and glyphs line up. -->
+      <Style x:Key="IconTileStyle" TargetType="Border">
+        <Setter Property="Width" Value="40" />
+        <Setter Property="Height" Value="40" />
+        <Setter Property="CornerRadius" Value="{StaticResource CardCornerRadius}" />
+        <Setter Property="Background" Value="{ThemeResource SubtleFillColorSecondaryBrush}" />
       </Style>
     </ResourceDictionary>
   </Application.Resources>

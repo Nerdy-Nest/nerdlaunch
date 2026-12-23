@@ -16,19 +16,23 @@
     <value>NerdLaunch</value>
     <comment>Product name. Don't translate.</comment>
   </data>
-  <data name="AppTitleBar.Title" xml:space="preserve">
-    <value>NerdLaunch</value>
-    <comment>Product name in the window's title bar. Don't translate.</comment>
-  </data>
   <data name="RunningElevated" xml:space="preserve">
     <value>NerdLaunch doesn't run as administrator, so the apps it opens never get administrator rights by accident.
 
 Start it again without "Run as administrator".</value>
     <comment>Shown when the app is started with administrator rights, then the app closes.</comment>
   </data>
-  <data name="KeysNavItem.Content" xml:space="preserve">
+  <data name="NavList.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Pages</value>
+    <comment>Read by screen readers for the list of pages in the sidebar.</comment>
+  </data>
+  <data name="Nav_Keys.Text" xml:space="preserve">
     <value>Keys</value>
-    <comment>Navigation item for the list of key bindings.</comment>
+    <comment>Sidebar item and page title for the list of key bindings.</comment>
+  </data>
+  <data name="Nav_Settings.Text" xml:space="preserve">
+    <value>Settings</value>
+    <comment>Sidebar item and page title for the settings.</comment>
   </data>
   <data name="OK" xml:space="preserve">
     <value>OK</value>
@@ -36,18 +40,19 @@ Start it again without "Run as administrator".</value>
   <data name="Cancel" xml:space="preserve">
     <value>Cancel</value>
   </data>
-  <data name="KeysPage_Title.Text" xml:space="preserve">
-    <value>Keys</value>
-  </data>
-  <data name="KeysPage_AddKey.Content" xml:space="preserve">
+  <data name="KeysPage_AddKey.Text" xml:space="preserve">
     <value>Add key</value>
   </data>
-  <data name="KeysPage_PauseAll.Content" xml:space="preserve">
+  <data name="KeysPage_PauseAll.Text" xml:space="preserve">
     <value>Pause all</value>
     <comment>Toggle button that stops every hotkey.</comment>
   </data>
   <data name="Status_Paused" xml:space="preserve">
     <value>Paused</value>
+  </data>
+  <data name="Status_PausedDetail" xml:space="preserve">
+    <value>Your keys are paused</value>
+    <comment>Under "Paused" in the sidebar.</comment>
   </data>
   <data name="Status_NoKeys" xml:space="preserve">
     <value>No keys turned on</value>
@@ -61,6 +66,30 @@ Start it again without "Run as administrator".</value>
   </data>
   <data name="Status_NotRunning" xml:space="preserve">
     <value>Not running</value>
+  </data>
+  <data name="Status_NotRunningDetail" xml:space="preserve">
+    <value>Your keys won't work</value>
+    <comment>Under "Not running" in the sidebar.</comment>
+  </data>
+  <data name="Status_Running" xml:space="preserve">
+    <value>Running</value>
+    <comment>In the sidebar when NerdLaunch is running in the background and the keys work.</comment>
+  </data>
+  <data name="Status_SuspendedDetail" xml:space="preserve">
+    <value>Keys are off while recording</value>
+    <comment>Under "Running" in the sidebar while the shortcut box is recording.</comment>
+  </data>
+  <data name="KeysSummary_Active.Text" xml:space="preserve">
+    <value>Active</value>
+    <comment>Above the number of keys that work right now.</comment>
+  </data>
+  <data name="KeysSummary_Off.Text" xml:space="preserve">
+    <value>Turned off</value>
+    <comment>Above the number of keys turned off with their switch.</comment>
+  </data>
+  <data name="KeysSummary_Problems.Text" xml:space="preserve">
+    <value>Need attention</value>
+    <comment>Above the number of keys showing a warning.</comment>
   </data>
   <data name="KeysPage_AgentInfoBar.Title" xml:space="preserve">
     <value>NerdLaunch isn't running</value>
@@ -102,7 +131,7 @@ Start it again without "Run as administrator".</value>
   <data name="Empty_Body.Text" xml:space="preserve">
     <value>Choose a key on your macropad or keyboard, then what it opens: an app, a file or folder, a website or a command.</value>
   </data>
-  <data name="Empty_AddKey.Content" xml:space="preserve">
+  <data name="Empty_AddKey.Text" xml:space="preserve">
     <value>Add key</value>
   </data>
   <data name="Empty_CustomDriveLink.Content" xml:space="preserve">
@@ -401,9 +430,6 @@ Start it again without "Run as administrator".</value>
     <value>It didn't open: {0}.</value>
     <comment>{0} is one of the Error_ texts.</comment>
   </data>
-  <data name="SettingsPage_Title.Text" xml:space="preserve">
-    <value>Settings</value>
-  </data>
   <data name="Settings_StartWithWindows.Text" xml:space="preserve">
     <value>Start with Windows</value>
   </data>
@@ -448,6 +474,9 @@ Start it again without "Run as administrator".</value>
   </data>
   <data name="Settings_ThemeDark.Content" xml:space="preserve">
     <value>Dark</value>
+  </data>
+  <data name="Settings_GeneralHeader.Text" xml:space="preserve">
+    <value>General</value>
   </data>
   <data name="Settings_BackupHeader.Text" xml:space="preserve">
     <value>Backup</value>
@@ -495,10 +524,6 @@ Start it again without "Run as administrator".</value>
   <data name="About_Licence.Text" xml:space="preserve">
     <value>Free and open source under the MIT licence. Made by Nerdy Nest.</value>
     <comment>Nerdy Nest is a company name. Don't translate it.</comment>
-  </data>
-  <data name="About_Separator.Text" xml:space="preserve">
-    <value> · </value>
-    <comment>Between the version and the source code link.</comment>
   </data>
   <data name="About_Repo.Text" xml:space="preserve">
     <value>View source on GitHub</value>
