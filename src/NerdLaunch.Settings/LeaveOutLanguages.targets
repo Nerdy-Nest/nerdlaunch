@@ -1,0 +1,17 @@
+<Project>
+
+  <!--
+    WinUI's own texts (.mui, one folder per language). NerdLaunch is in English only, so the
+    other languages would only mix into its English window. English must stay: these DLLs name
+    en-US as the language Windows falls back to when the user's own isn't there.
+
+    WinUI's texts inside the .pri files aren't split by language, so those still have them all.
+  -->
+  <Target Name="LeaveOutLanguages" AfterTargets="ComputeResolvedFilesToPublishList">
+    <ItemGroup>
+      <_LanguageFile Include="@(ResolvedFileToPublish)" Condition="'%(Extension)' == '.mui' and '$([System.IO.Path]::GetDirectoryName(`%(RelativePath)`))' != 'en-US'" />
+      <ResolvedFileToPublish Remove="@(_LanguageFile)" />
+    </ItemGroup>
+  </Target>
+
+</Project>
