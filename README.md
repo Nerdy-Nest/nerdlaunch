@@ -49,6 +49,7 @@ NerdLaunch never talks to the macropad itself, so it works with any keyboard, ma
 - **Import keys** shows everything a shared file would run, in full, before anything is saved, and imported keys arrive turned off.
 - Run as administrator always asks through the normal Windows prompt. NerdLaunch itself never runs as administrator.
 - Your keys are in one readable file, `%APPDATA%\NerdyNest\NerdLaunch\config.json`. Settings has **Export keys** for backups.
+- There is no log file unless you turn on **Write a troubleshooting log** in Settings. It goes in the same folder as `troubleshooting.log`, holds only the kind of action and the error code (never paths, arguments, web addresses or names), and stays under 1 MB.
 
 ![Settings](docs/screenshots/settings.png)
 

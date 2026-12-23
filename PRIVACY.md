@@ -15,9 +15,12 @@ Everything stays in your Windows user profile:
 | Your keys and settings | `%APPDATA%\NerdyNest\NerdLaunch\config.json`, plus `config.json.bak` (the previous version) |
 | Which keys are working, and the last error for each | `%APPDATA%\NerdyNest\NerdLaunch\status.json`, written by the tray agent for the settings window |
 | A settings file that couldn't be read, kept rather than overwritten | `%APPDATA%\NerdyNest\NerdLaunch\config.json.invalid-<date>` |
+| A troubleshooting log, only if you turn on "Write a troubleshooting log" | `%APPDATA%\NerdyNest\NerdLaunch\troubleshooting.log` |
 | "Start with Windows", only if you turn it on | The `NerdLaunch` value under `HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Run` |
 
-It stores only what you type into the app: shortcuts, names, and what each key opens. Nothing about you, your PC or your other apps. There is no log file.
+It stores only what you type into the app: shortcuts, names, and what each key opens. Nothing about you, your PC or your other apps.
+
+There is no log file unless you turn one on. The troubleshooting log (off by default) records only the time, what kind of thing went wrong and its error code: an action that failed (as app, file, website or command), a key combination that couldn't be registered (not which one), a settings file that couldn't be used, or the type of an internal error. It never records paths, arguments, web addresses or names, and it starts over before it reaches 1 MB. It stays on your PC like everything else; turning the setting off stops it, and you can delete the file at any time.
 
 ## Links
 

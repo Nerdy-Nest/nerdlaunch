@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased
+
+- New setting: **Write a troubleshooting log** (off by default). It writes `troubleshooting.log` in the settings folder with only action types and error codes, never paths, arguments, web addresses or names, and stays under 1 MB.
+- A slow launch (a UAC prompt, a network folder that doesn't answer) no longer holds up the other keys or the tray menu. Pressing a key again while its action is still starting does nothing, instead of opening it again later.
+- If the settings file is locked for a moment when NerdLaunch reloads it, the keys keep working instead of all being turned off.
+- A broken settings file that can't be moved aside no longer stops NerdLaunch; it is left untouched and read-only until it can be.
+- An unexpected error while handling one message no longer closes the tray agent.
+- Pausing or resuming from the tray now shows in an open settings window.
+
 ## 1.0.0 (2026-10-27)
 
 The first release.
