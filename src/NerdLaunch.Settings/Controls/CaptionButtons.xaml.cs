@@ -87,6 +87,10 @@ public sealed partial class CaptionButtons : UserControl
         };
         _pointerSource.PointerExited += (_, e) => ShowState(ButtonFor(e.RegionKind), "Normal");
 
+        // The page is laid out once more after its window has closed, and by then the
+        // pointer source is closed too: using it would crash the app on its way out.
+        window.Closed += (_, _) => _pointerSource = null;
+
         // A quick flick goes from the button to the page with nothing reported in between.
         window.Content.AddHandler(PointerMovedEvent, new PointerEventHandler(OnPagePointerMoved), handledEventsToo: true);
     }
@@ -144,7 +148,7 @@ public sealed partial class CaptionButtons : UserControl
         {
             ClearPointerStates();
             _pressCancelled = true;
-            _pointerSource!.ClearRegionRects(kind);
+            _pointerSource?.ClearRegionRects(kind);
             _regions.Remove(kind);
         }
     }
