@@ -9,7 +9,7 @@ Turn any keyboard or macropad into a launcher. Press a key combination and NerdL
 ## Install
 
 1. Download the installer from [Releases](https://github.com/Nerdy-Nest/nerdlaunch/releases): `Setup-x64` for most PCs, `Setup-arm64` for Windows on Arm.
-2. Run it and choose **Install**, then **Finish**. It installs just for you, so it never asks for administrator rights.
+2. Run it, keep the suggested folder or pick another, and choose **Install**, then **Finish**. It installs just for you, so it never asks for administrator rights; a folder that needs them, such as `C:\Program Files`, can't be used. Later versions update NerdLaunch where it is, without asking again.
 3. NerdLaunch starts in the notification area (by the clock). Click its icon to open the settings.
 
 Needs Windows 10 (22H2) or Windows 11.
@@ -48,7 +48,7 @@ NerdLaunch never talks to the macropad itself, so it works with any keyboard, ma
 - If another app already uses a combination, the key shows "In use by another app"; your other keys keep working.
 - **Import keys** shows everything a shared file would run, in full, before anything is saved, and imported keys arrive turned off.
 - Run as administrator always asks through the normal Windows prompt. NerdLaunch itself never runs as administrator.
-- Your keys are in one readable file, `%APPDATA%\NerdyNest\NerdLaunch\config.json` (in a portable copy, `Data\config.json` next to the programs). Settings has **Export keys** for backups.
+- Your keys are in one readable file, `%APPDATA%\NerdyNest\NerdLaunch\config.json` (in a portable copy, `Data\config.json` next to `NerdLaunch.exe`). Settings has **Export keys** for backups.
 - An installed and a portable copy, or two portable ones, keep separate keys and don't affect each other's settings. If both run and use the same combination, the one that started first gets it and the other shows "In use by another app". Only one of them can start with Windows: the last one you turned it on in.
 - There is no log file unless you turn on **Write a troubleshooting log** in Settings. It goes in the same folder as `troubleshooting.log`, holds only the kind of action and the error code (never paths, arguments, web addresses or names), and stays under 1 MB.
 
@@ -68,16 +68,16 @@ cd nerdlaunch
 ./scripts/publish.ps1
 ```
 
-The app is then in `artifacts/publish/win-x64`. `scripts/package.ps1` makes the installer and zip (needs [Inno Setup](https://jrsoftware.org/isinfo.php)). See [CONTRIBUTING.md](CONTRIBUTING.md) for how the code is laid out and the rules it follows.
+The app is then in `artifacts/publish/win-x64`; start `NerdLaunch.exe` there. `scripts/package.ps1` makes the installer and zip (needs [Inno Setup](https://jrsoftware.org/isinfo.php)). See [CONTRIBUTING.md](CONTRIBUTING.md) for how the code is laid out and the rules it follows.
 
 ## How it's built
 
 Two small programs, so only a few MB stay in memory:
 
 - **`NerdLaunch.exe`**, the tray agent: always running, plain Win32 compiled with Native AOT, under 3 MB on disk and about 4 MB of memory. It registers your keys with `RegisterHotKey` and opens things with `ShellExecuteEx`, the same way Explorer does.
-- **`NerdLaunch.Settings.exe`**, the window: WinUI 3, also compiled with Native AOT, runs only while it's open.
+- **`NerdLaunch.Settings.exe`**, the window: WinUI 3, also compiled with Native AOT, runs only while it's open. It is in the `App` folder next to `NerdLaunch.exe`, with the WinUI files it needs.
 
-The installer is about 17 MB and the installed app about 70 MB, most of it WinUI itself. Because both programs are Native AOT, the install folder has no separate .NET runtime and none of .NET's networking libraries.
+The installer is about 17 MB and the installed app about 64 MB, most of it WinUI itself. Because both programs are Native AOT, the install folder has no separate .NET runtime and none of .NET's networking libraries.
 
 The agent uses no packages. The settings app and tests use these:
 

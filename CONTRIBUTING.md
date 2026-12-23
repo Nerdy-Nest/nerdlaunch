@@ -22,7 +22,7 @@ Thanks for helping. NerdLaunch is meant to stay small enough that someone who kn
 | `src/NerdLaunch.Agent` | The tray agent (`NerdLaunch.exe`). |
 | `src/NerdLaunch.Settings` | The WinUI 3 settings window. |
 | `tests/NerdLaunch.Core.Tests` | xUnit tests for Core. |
-| `installer` | The Inno Setup script, and the `portable.txt` that makes the portable zip portable. |
+| `installer` | The Inno Setup script, the `portable.txt` that makes the portable zip portable, and `old-files.txt`, the files an upgrade from the old layout removes. |
 | `docs/BRIEF.md` | The original design brief. |
 
 ## Building
@@ -37,13 +37,17 @@ dotnet test --project tests/NerdLaunch.Core.Tests
 ./scripts/package.ps1 -Rid win-x64      # installer + portable zip in artifacts/release (needs Inno Setup)
 ```
 
+The publish folder has `NerdLaunch.exe` and `LICENSE.txt` at the top, and the settings app with everything it needs in `App`. `AppInfo` in Core is the one place that knows this layout; both programs get each other's path, `portable.txt` and `Data` from it. Run the two programs together from the publish folder: in the build output (`bin`) each is in its own project's folder, so they can talk to each other while both are running, but can't start each other.
+
 The programs in `artifacts/publish` use your real settings in `%APPDATA%`. To try something without touching them, extract the portable zip and run that copy.
 
 Set `DOTNET_CLI_TELEMETRY_OPTOUT=1` and `TESTINGPLATFORM_TELEMETRY_OPTOUT=1` to keep the build tools from sending usage data.
 
 `publish.ps1` also checks the agent's 5 MB budget and runs `check-no-network.ps1` on the publish folder, which fails if a networking assembly (`System.Net.*`) or a WebView2 file is in it.
 
-The settings app is published with Native AOT too, so `dotnet run` and a Debug build can work while the published app doesn't: unused code is trimmed away and some mistakes only show when the window opens. After changing the settings app, run `artifacts/publish/win-x64/NerdLaunch.Settings.exe` and try what you changed. In particular, don't cast an object that XAML hands back as `object` (a resource from `Resources[...]`, for example) to a WinUI class; its class may have been trimmed and the cast fails. Use XAML (`{ThemeResource}`, visual states) for that instead. The same goes for `AppWindow.Presenter`: `MainWindow` creates its own `OverlappedPresenter` rather than casting that one. And when a WinRT method takes a callback (`DispatcherQueue.TryEnqueue`, for example), pass a lambda, not a WinRT object's own method: `TryEnqueue(() => timer.Start())`, because `TryEnqueue(timer.Start)` fails at run time.
+The settings app is published with Native AOT too, so `dotnet run` and a Debug build can work while the published app doesn't: unused code is trimmed away and some mistakes only show when the window opens. After changing the settings app, run `artifacts/publish/win-x64/App/NerdLaunch.Settings.exe` and try what you changed. In particular, don't cast an object that XAML hands back as `object` (a resource from `Resources[...]`, for example) to a WinUI class; its class may have been trimmed and the cast fails. Use XAML (`{ThemeResource}`, visual states) for that instead. The same goes for `AppWindow.Presenter`: `MainWindow` creates its own `OverlappedPresenter` rather than casting that one. And when a WinRT method takes a callback (`DispatcherQueue.TryEnqueue`, for example), pass a lambda, not a WinRT object's own method: `TryEnqueue(() => timer.Start())`, because `TryEnqueue(timer.Start)` fails at run time.
+
+Files from the Windows App SDK that NerdLaunch doesn't use are left out of the publish folder by the `LeaveOut*.targets` files next to the settings project, one per kind of file, each saying why it isn't needed. If a new version of the package turns out to need one, delete that `.targets` file. `publish.ps1` fails if anything new lands next to `NerdLaunch.exe`.
 
 ## Commits and pull requests
 

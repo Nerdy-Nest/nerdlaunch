@@ -18,7 +18,7 @@ Everything stays in your Windows user profile, or for a portable copy, in its ow
 | A troubleshooting log, only if you turn on "Write a troubleshooting log" | `%APPDATA%\NerdyNest\NerdLaunch\troubleshooting.log` |
 | "Start with Windows", only if you turn it on | The `NerdLaunch` value under `HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Run` |
 
-A portable copy (from the portable zip, which has a `portable.txt` file) keeps all of these files in a `Data` folder next to the programs instead, and never reads or writes the `%APPDATA%` folder. The one thing it can store outside its own folder is the "Start with Windows" value, which holds the folder's location, and only if you turn that on.
+A portable copy (from the portable zip, which has a `portable.txt` file) keeps all of these files in a `Data` folder next to `NerdLaunch.exe` instead, and never reads or writes the `%APPDATA%` folder. The one thing it can store outside its own folder is the "Start with Windows" value, which holds the folder's location, and only if you turn that on.
 
 It stores only what you type into the app: shortcuts, names, and what each key opens. Nothing about you, your PC or your other apps.
 

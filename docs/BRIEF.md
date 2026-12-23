@@ -97,7 +97,7 @@ Version 1 is a launcher and nothing more: bindings, the four action types, tray,
 - Pause all hotkeys from the tray or the window.
 - Export and import bindings as a JSON file (see Security for import rules).
 - Light, dark and system theme; follows the Windows accent colour.
-- English UI, with every string in `.resw` resources so translations can be added later.
+- English UI, with every string in `.resw` resources so translations can be added later. Until then WinUI's own language files ship in English only, on purpose: they would only mix other languages into an English window. On a Windows in another language those texts fall back to English. WinUI's `.pri` files hold every language in one file and are kept whole, so texts from those can still appear in the user's own.
 
 **Out of scope for v1** (keep the code open to these, don't build them)
 
@@ -157,7 +157,7 @@ The app should feel calm and modern, in the Windows 11 style: a Mica window with
 
 All settings live in one readable JSON file at `%APPDATA%\NerdyNest\NerdLaunch\config.json`; the future Mac app will use the same schema, so key and action names must stay platform-neutral.
 
-**Portable mode:** the portable zip has a `portable.txt` file next to the programs; the installer never does. When it is there, both programs keep everything they write (`config.json`, its backup, `status.json`, the troubleshooting log) in a `Data` folder next to them, and never read or write the `%APPDATA%` folder. Nothing is copied between the two; Export and Import do that.
+**Portable mode:** the portable zip has a `portable.txt` file next to `NerdLaunch.exe`; the installer never does. When it is there, both programs keep everything they write (`config.json`, its backup, `status.json`, the troubleshooting log) in a `Data` folder there, and never read or write the `%APPDATA%` folder. Nothing is copied between the two; Export and Import do that.
 
 - If the `Data` folder can't be written to, the agent says so when it starts and the Keys page says so for as long as the window is open.
 - Each portable folder has its own agent and settings window, separate from an installed copy's. If two copies want the same combination, the first to start gets it and the other shows "In use by another app".
@@ -251,6 +251,8 @@ nerdlaunch/
     NerdLaunch.Core.Tests/ xUnit tests for Core
   installer/
     nerdlaunch.iss         Inno Setup script
+    old-files.txt          files an upgrade from the old layout removes
+    portable.txt           makes the portable zip portable
   docs/
     BRIEF.md  screenshots/
   README.md  PRIVACY.md  SECURITY.md  CONTRIBUTING.md  LICENSE  CHANGELOG.md
@@ -262,7 +264,8 @@ nerdlaunch/
 - **PRIVACY.md:** one page: what is stored, where, and that nothing is sent anywhere.
 - **CI (`build.yml`, every push and PR):** restore, build Release x64 and ARM64, run tests, and a "no network" check that fails if source or dependencies reference `System.Net.Http`, `System.Net.Sockets`, `WebView2` or `HttpClient`, or if the publish folder contains a `System.Net.*` assembly or WebView2 file.
 - **Releases (`release.yml`, on a `v*` tag):** build x64 and ARM64, produce `Setup-x64.exe`, `Setup-arm64.exe` and portable zips, publish SHA-256 checksums in the release notes, and attach build provenance (GitHub artifact attestations).
-- **Installer:** per-user install to `%LOCALAPPDATA%\Programs\`, Start menu shortcut, no admin prompt. Two pages: Install, then Finish. Uninstall removes the app and its Run key, and asks before deleting the settings folder.
+- **Install folder:** `NerdLaunch.exe` and `LICENSE.txt` (plus `portable.txt` and `Data` in a portable copy, or the uninstaller in an installed one), and an `App` folder with the settings app and all its files. Windows App SDK files NerdLaunch doesn't use (WebView2, `.winmd` metadata, other languages, push notifications, the bootstrapper) are left out when publishing.
+- **Installer:** per-user install to `%LOCALAPPDATA%\Programs\NerdLaunch` or a folder the user picks, Start menu shortcut, no admin prompt. Two pages: the folder with Install, then Finish. An upgrade stays in its folder and doesn't ask. A folder that needs admin rights, holds a portable copy or has other files in it is refused with the reason, and for other files a `NerdLaunch` folder inside it is suggested. In the install folder, Setup and uninstall only remove files NerdLaunch installed. Uninstall removes the app and its Run key, and asks before deleting the settings folder.
 - **Code signing:** not in v1. Unsigned builds will show a SmartScreen warning; the README explains "More info → Run anyway" and the checksums. Add an Authenticode certificate (or Azure Trusted Signing) later if it's sold to non-technical buyers.
 
 ## Milestones and acceptance
