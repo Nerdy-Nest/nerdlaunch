@@ -21,7 +21,6 @@
 - A broken settings file that can't be moved aside no longer stops NerdLaunch; it is left untouched and read-only until it can be.
 - An unexpected error while handling one message no longer closes the tray agent.
 - Pausing or resuming from the tray now shows in an open settings window.
-- Closing the settings window no longer makes Windows record a crash. That came with the new window buttons above and was never in a release.
 
 ## 1.0.0 (2026-10-27)
 
