@@ -5,13 +5,13 @@
 ; and asks before deleting the user's keys and settings.
 ;
 ; Build from the repo root, after scripts\publish.ps1 (or use scripts\package.ps1):
-;   ISCC /DArch=x64 /DVersion=1.0.0 installer\nerdlaunch.iss
+;   ISCC /DArch=x64 /DVersion=1.1.0 installer\nerdlaunch.iss
 
 #ifndef Arch
   #define Arch "x64"
 #endif
 #ifndef Version
-  #define Version "1.0.0"
+  #define Version "1.1.0"
 #endif
 
 #define SourceDir "..\artifacts\publish\win-" + Arch

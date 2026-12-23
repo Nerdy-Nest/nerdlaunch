@@ -17,7 +17,7 @@ Needs Windows 10 (22H2) or Windows 11.
 **"Windows protected your PC"**: the installers aren't code-signed yet, so SmartScreen may warn you. Choose **More info**, then **Run anyway**. To check your download is exactly the one the release built, compare its checksum with the one in the release notes:
 
 ```powershell
-Get-FileHash .\NerdLaunch-1.0.0-Setup-x64.exe -Algorithm SHA256
+Get-FileHash .\NerdLaunch-1.1.0-Setup-x64.exe -Algorithm SHA256
 ```
 
 Prefer not to install? Extract the whole **portable** zip to any folder you can change files in and start `NerdLaunch.exe`. It keeps your keys and settings in a `Data` folder next to it, so you can move the folder or carry it on a USB stick. To update it, quit NerdLaunch and extract the new zip over the old one; `Data` stays. To remove it, turn off **Start with Windows** if you used it, quit, and delete the folder.

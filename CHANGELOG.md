@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.1.0 (2026-12-23)
 
 - The portable zip is now truly portable: your keys and settings are kept in a `Data` folder next to `NerdLaunch.exe`, and nothing is read from or written to your Windows user profile. It says so if its folder can't be written to. If you used the 1.0.0 zip, your keys are still in `%APPDATA%\NerdyNest\NerdLaunch`: extract this zip to a new folder and copy `config.json` from there into its `Data` folder before you start it, or use **Export keys** in the old copy and **Import keys** in the new one.
 - You can choose where NerdLaunch is installed. The suggested folder is the same as before, it still never asks for administrator rights, and updates stay in the folder you chose. A folder you can't write to, or that has other files in it, is refused with the reason.
