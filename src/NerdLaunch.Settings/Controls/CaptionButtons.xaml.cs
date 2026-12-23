@@ -28,6 +28,7 @@ public sealed partial class CaptionButtons : UserControl
     private readonly Dictionary<NonClientRegionKind, RectInt32> _regions = [];
 
     private Window? _window;
+    private OverlappedPresenter? _presenter;
     private InputNonClientPointerSource? _pointerSource;
     private NonClientRegionKind? _pressed;
     private bool _pressCancelled;
@@ -41,11 +42,13 @@ public sealed partial class CaptionButtons : UserControl
     /// <summary>
     /// Connects the buttons to their window. Call once, when the window is made.
     /// </summary>
-    public void Attach(Window window)
+    public void Attach(Window window, OverlappedPresenter presenter)
     {
         ArgumentNullException.ThrowIfNull(window);
+        ArgumentNullException.ThrowIfNull(presenter);
 
         _window = window;
+        _presenter = presenter;
         window.Activated += (_, e) => VisualStateManager.GoToState(
             this, e.WindowActivationState == WindowActivationState.Deactivated ? "WindowInactive" : "WindowActive", useTransitions: false);
         window.AppWindow.Changed += (_, e) =>
@@ -181,25 +184,22 @@ public sealed partial class CaptionButtons : UserControl
 
     private void UpdateMaximizeButton()
     {
-        var maximized = _window?.AppWindow.Presenter is OverlappedPresenter { State: OverlappedPresenterState.Maximized };
+        var maximized = _presenter?.State == OverlappedPresenterState.Maximized;
         MaximizeGlyph.Glyph = maximized ? RestoreGlyphText : MaximizeGlyphText;
         AutomationProperties.SetName(MaximizeButton, Strings.Get(maximized ? "Caption_Restore" : "Caption_Maximize"));
     }
 
-    private void OnMinimizeClick(object sender, RoutedEventArgs e) => (_window?.AppWindow.Presenter as OverlappedPresenter)?.Minimize();
+    private void OnMinimizeClick(object sender, RoutedEventArgs e) => _presenter?.Minimize();
 
     private void OnMaximizeClick(object sender, RoutedEventArgs e)
     {
-        if (_window?.AppWindow.Presenter is OverlappedPresenter presenter)
+        if (_presenter?.State == OverlappedPresenterState.Maximized)
         {
-            if (presenter.State == OverlappedPresenterState.Maximized)
-            {
-                presenter.Restore();
-            }
-            else
-            {
-                presenter.Maximize();
-            }
+            _presenter.Restore();
+        }
+        else
+        {
+            _presenter?.Maximize();
         }
     }
 

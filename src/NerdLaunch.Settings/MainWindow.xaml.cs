@@ -23,6 +23,9 @@ public sealed partial class MainWindow : Window
     private const double SidebarWidth = 192;
     private const double CompactSidebarWidth = 68;
 
+    // Made here rather than cast from AppWindow.Presenter: under Native AOT that
+    // cast fails, and the minimum size and remembered place silently stop working.
+    private readonly OverlappedPresenter _presenter = OverlappedPresenter.Create();
     private readonly DispatcherQueueTimer _statusTimer;
     private bool? _isCompact;
 
@@ -36,17 +39,15 @@ public sealed partial class MainWindow : Window
         SetTitleBar(DragRegion);
         // The window's buttons are drawn in the page's header row instead of Windows' own.
         AppWindow.TitleBar.PreferredHeightOption = TitleBarHeightOption.Collapsed;
-        Caption.Attach(this);
+        AppWindow.SetPresenter(_presenter);
+        Caption.Attach(this, _presenter);
         AppWindow.SetIcon(Path.Combine(AppContext.BaseDirectory, "Assets", "nerdlaunch.ico"));
 
         // AppWindow sizes are in physical pixels, so scale the effective-pixel sizes.
         var scale = GetDpiForWindow(WinRT.Interop.WindowNative.GetWindowHandle(this)) / 96.0;
         AppWindow.Resize(new SizeInt32((int)(DefaultWidth * scale), (int)(DefaultHeight * scale)));
-        if (AppWindow.Presenter is OverlappedPresenter presenter)
-        {
-            presenter.PreferredMinimumWidth = (int)(MinimumWidth * scale);
-            presenter.PreferredMinimumHeight = (int)(MinimumHeight * scale);
-        }
+        _presenter.PreferredMinimumWidth = (int)(MinimumWidth * scale);
+        _presenter.PreferredMinimumHeight = (int)(MinimumHeight * scale);
 
         RestoreBounds(App.Config.Config.Settings.Window);
         ApplyTheme(App.Config.Config.Settings.Theme);
@@ -66,9 +67,9 @@ public sealed partial class MainWindow : Window
 
     public void BringToFront()
     {
-        if (AppWindow.Presenter is OverlappedPresenter { State: OverlappedPresenterState.Minimized } presenter)
+        if (_presenter.State == OverlappedPresenterState.Minimized)
         {
-            presenter.Restore();
+            _presenter.Restore();
         }
 
         Activate();
@@ -119,7 +120,7 @@ public sealed partial class MainWindow : Window
         _statusTimer.Stop();
 
         // Remember the normal size, not a minimised or maximised one.
-        if (AppWindow.Presenter is OverlappedPresenter { State: OverlappedPresenterState.Restored })
+        if (_presenter.State == OverlappedPresenterState.Restored)
         {
             var position = AppWindow.Position;
             var size = AppWindow.Size;
