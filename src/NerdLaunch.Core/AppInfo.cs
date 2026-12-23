@@ -11,6 +11,9 @@ public static class AppInfo
 
     public const string StatusFileName = "status.json";
 
+    /// <summary>Only written when the troubleshooting log is turned on.</summary>
+    public const string LogFileName = "troubleshooting.log";
+
     /// <summary>
     /// The settings folder, relative to the user's roaming app data folder
     /// (%APPDATA% on Windows).

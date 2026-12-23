@@ -34,6 +34,13 @@ public sealed class AppSettings
     public bool Paused { get; set; }
 
     /// <summary>
+    /// Write a troubleshooting log (action types and error codes only) to the
+    /// settings folder. Off by default, and left out of the file while off.
+    /// </summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public bool TroubleshootingLog { get; set; }
+
+    /// <summary>
     /// Where the settings window was last, so it opens there again. Specific to
     /// one PC's screens; other platforms may ignore it.
     /// </summary>

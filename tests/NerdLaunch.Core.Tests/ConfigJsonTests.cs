@@ -100,6 +100,38 @@ public class ConfigJsonTests
     }
 
     [Fact]
+    public void TroubleshootingLog_IsOffByDefaultAndOnlyWrittenWhenOn()
+    {
+        var config = ConfigJson.Deserialize(BriefExample);
+        Assert.False(config.Settings.TroubleshootingLog);
+
+        using (var off = JsonDocument.Parse(ConfigJson.Serialize(config)))
+        {
+            Assert.False(off.RootElement.GetProperty("settings").TryGetProperty("troubleshootingLog", out _));
+        }
+
+        config.Settings.TroubleshootingLog = true;
+        var json = ConfigJson.Serialize(config);
+
+        using (var on = JsonDocument.Parse(json))
+        {
+            Assert.True(on.RootElement.GetProperty("settings").GetProperty("troubleshootingLog").GetBoolean());
+        }
+
+        Assert.True(ConfigJson.Deserialize(json).Settings.TroubleshootingLog);
+        Assert.Equal(1, ConfigJson.Deserialize(json).SchemaVersion);
+    }
+
+    [Fact]
+    public void Deserialize_IgnoresSettingsItDoesNotKnow()
+    {
+        // How 1.0.0, which has no troubleshooting log, reads a file from a later 1.x.
+        var config = ConfigJson.Deserialize("""{ "schemaVersion": 1, "settings": { "someLaterSetting": true, "notifyOnError": false } }""");
+
+        Assert.False(config.Settings.NotifyOnError);
+    }
+
+    [Fact]
     public void Deserialize_AcceptsCommentsTrailingCommasAndAnyCase()
     {
         const string json = """
