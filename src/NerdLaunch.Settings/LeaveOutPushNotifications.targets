@@ -1,0 +1,16 @@
+<Project>
+
+  <!--
+    Passes calls between an app and the Windows App SDK's shared push notification service.
+    A self-contained app can't have that service, so the SDK's own build leaves this DLL out
+    of the app manifest (see Microsoft.WindowsAppSDK.SelfContained.targets), and no other
+    file names it. NerdLaunch uses no push notifications.
+  -->
+  <Target Name="LeaveOutPushNotifications" AfterTargets="ComputeResolvedFilesToPublishList">
+    <ItemGroup>
+      <_PushNotificationsFile Include="@(ResolvedFileToPublish)" Condition="'%(Filename)%(Extension)' == 'PushNotificationsLongRunningTask.ProxyStub.dll'" />
+      <ResolvedFileToPublish Remove="@(_PushNotificationsFile)" />
+    </ItemGroup>
+  </Target>
+
+</Project>
